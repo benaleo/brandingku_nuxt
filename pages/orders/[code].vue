@@ -21,7 +21,8 @@ const router = useRouter()
 const config = useRuntimeConfig()
 const mediaUrl = useMediaUrl()
 const { loggedIn } = useSession()
-const {getMyOrder, submitPaymentProof, cancelMyOrder, respondQuotation, startOnlinePayment, reviewProgress} = useOrderService()
+const {getMyOrder, submitPaymentProof, cancelMyOrder, respondQuotation, startOnlinePayment, syncOnlinePayment, reviewProgress} = useOrderService()
+const snap = useMidtransSnap()
 const code = computed(() => String(route.params.code || ''))
 
 const order = ref<Order | null>(null)
@@ -158,11 +159,66 @@ async function respond(action: 'accept' | 'reject' | 'revise', reason = '') {
 const returnedFromGateway = computed(() => ['settlement', 'capture', 'pending'].includes(String(route.query.transaction_status || '')))
 const paying = ref(false)
 watch([busy, paying], ([b, p]) => { if (!b && !p && stale) refreshIfIdle() })
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+let unmounted = false
+onBeforeUnmount(() => { unmounted = true })
+
+// the webhook may land after the popup closes: ask the backend to re-check, a few times, then refresh in place
+async function settleOnlinePayment(poll: boolean) {
+  const attempts = poll ? 6 : 1
+  let paid = false
+  for (let i = 0; i < attempts && !unmounted; i++) {
+    try {
+      const r = await syncOnlinePayment(code.value)
+      paid = r.paid
+      if (r.paid || r.status !== 'pending') break
+    } catch {
+      break
+    }
+    if (i < attempts - 1) await wait(2000)
+  }
+  if (unmounted) return
+  await load(true)
+  clearOrderNotifications()
+  toast[paid ? 'success' : 'info'](t(paid ? 'app.orderPage.onlinePaid' : 'app.orderPage.onlinePendingNote'))
+}
+
+async function finishPopup(poll: boolean) {
+  toast.info(t('app.orderPage.onlineSyncing'))
+  try {
+    await settleOnlinePayment(poll)
+  } finally {
+    paying.value = false
+  }
+}
+
 async function payOnline() {
-  if (!order.value || !targetDoc.value) return
+  if (!order.value || !targetDoc.value || paying.value) return
   paying.value = true
+  let finished = false
   try {
     const page = await startOnlinePayment(order.value.code, targetDoc.value.id)
+    if (snap.enabled.value && page.snap_token) {
+      try {
+        await snap.pay(page.snap_token, {
+          onSuccess: () => { finished = true; finishPopup(true) },
+          onPending: () => { finished = true; finishPopup(false) },
+          onError: () => {
+            finished = true
+            toast.error(t('app.orderPage.onlineError'))
+            paying.value = false
+          },
+          onClosedWithoutPay: () => {
+            if (finished) return
+            toast.info(t('app.orderPage.onlineClosed'))
+            settleOnlinePayment(false).catch(() => {}).finally(() => { paying.value = false })
+          },
+        })
+        return
+      } catch {
+        // snap.js did not load (blocked or offline): use the hosted page instead
+      }
+    }
     if (new URL(page.redirect_url).protocol !== 'https:') throw new Error(t('app.orderPage.onlineFailed'))
     window.location.href = page.redirect_url
   } catch (e: any) {

@@ -128,6 +128,9 @@ export default defineNuxtConfig({
       API_URL: process.env.NUXT_PUBLIC_API_URL || '',
       STORAGE_URL: process.env.NUXT_PUBLIC_STORAGE_URL || '',
       graphqlPath: process.env.NUXT_PUBLIC_GRAPHQL_PATH || '/query',
+      // public by design (Snap client key); the Midtrans server key lives only in brandingku_go
+      midtransClientKey: process.env.NUXT_PUBLIC_MIDTRANS_CLIENT_KEY || '',
+      midtransEnv: process.env.NUXT_PUBLIC_MIDTRANS_ENV || 'sandbox',
     }
   }
 })

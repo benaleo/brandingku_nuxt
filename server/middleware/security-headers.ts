@@ -3,6 +3,7 @@ import { useRuntimeConfig } from '#imports'
 
 // Midtrans Snap (checkout redirect or embedded popup) and Cloudflare Web Analytics
 const MIDTRANS = ['https://app.midtrans.com', 'https://app.sandbox.midtrans.com', 'https://api.midtrans.com', 'https://api.sandbox.midtrans.com']
+// snap.js loads its iframe app, styles, fonts and images from these; sandbox and production both live under midtrans.com
 const MIDTRANS_ASSETS = ['https://*.gtflabs.io', 'https://*.midtrans.com']
 // @nuxt/icon falls back to the Iconify API for icons missing from the bundle
 const ICONIFY = ['https://api.iconify.design', 'https://api.simplesvg.com', 'https://api.unisvg.com']
@@ -39,8 +40,8 @@ const buildCsp = () => {
     // rich text and R2 media can point at any https image
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'media-src': ["'self'", 'blob:', ...(storage ? [storage] : [])],
-    'connect-src': ["'self'", ...(api ? [api] : []), ...ws, ...(storage ? [storage] : []), ...MIDTRANS, ...CF_INSIGHTS, ...ICONIFY],
-    'frame-src': ["'self'", 'blob:', ...(storage ? [storage] : []), ...MIDTRANS],
+    'connect-src': ["'self'", ...(api ? [api] : []), ...ws, ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS, ...CF_INSIGHTS, ...ICONIFY],
+    'frame-src': ["'self'", 'blob:', ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS],
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
   }

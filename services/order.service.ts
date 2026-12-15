@@ -172,14 +172,24 @@ export const useOrderService = () => {
 
   // opens the Midtrans payment page for what is left on one invoice of the order
   const startOnlinePayment = async (code: string, invoiceId?: number) => {
-    const res = await gqlFetch<{ startOnlinePayment: { redirect_url: string; expires_at: string; amount: number } }>(
+    const res = await gqlFetch<{ startOnlinePayment: { redirect_url: string; snap_token: string; expires_at: string; amount: number } }>(
       `mutation startOnlinePayment($code: String!, $invoice: Int) {
-        startOnlinePayment(code: $code, invoice_id: $invoice) { redirect_url expires_at amount }
+        startOnlinePayment(code: $code, invoice_id: $invoice) { redirect_url snap_token expires_at amount }
       }`,
       { code, invoice: invoiceId ?? null },
       { auth: true, timeout: 30000 },
     )
     return res.startOnlinePayment
+  }
+
+  // asks the backend to re-check the payment with Midtrans; never fails for a transaction Midtrans does not know yet
+  const syncOnlinePayment = async (code: string) => {
+    const res = await gqlFetch<{ syncOnlinePayment: { status: string; paid: boolean } }>(
+      `mutation syncOnlinePayment($code: String!) { syncOnlinePayment(code: $code) { status paid } }`,
+      { code },
+      { auth: true, timeout: 30000 },
+    )
+    return res.syncOnlinePayment
   }
 
   // console
@@ -297,7 +307,7 @@ export const useOrderService = () => {
   }
 
   return {
-    previewCheckout, placeOrder, requestQuotation, respondQuotation, startOnlinePayment, getMyOrders, getMyOrderSummary, getMyOrder, cancelMyOrder, submitPaymentProof,
+    previewCheckout, placeOrder, requestQuotation, respondQuotation, startOnlinePayment, syncOnlinePayment, getMyOrders, getMyOrderSummary, getMyOrder, cancelMyOrder, submitPaymentProof,
     previewPaymentPlan, choosePaymentPlan, reviewProgress,
     getOrders, getOrderStatusCounts, getOrder, setOrderShippingFee, updateOrderStatus, cancelOrder, createQuotationFromOrder, verifyPayment, rejectPayment,
     addOrderProgress, previewAdminOrder, adminCreateOrder, updateOrderDueDate,
