@@ -15,6 +15,7 @@ const props = defineProps<{
 const STORAGE_URL = useRuntimeConfig().public.STORAGE_URL
 const mediaUrl = useMediaUrl()
 const broken = ref(false)
+const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw'
 
 const minPrice = computed(() => {
   const prices = (props.product.additionals || [])
@@ -33,14 +34,14 @@ const formatPrice = (n: number) =>
       <div class="relative aspect-square overflow-hidden bg-muted">
         <img
           v-if="product.image && !broken"
-          :src="mediaUrl(product.image)"
+          v-bind="responsiveImage(mediaUrl(product.image), CARD_SIZES, false)"
           :alt="product.name"
           loading="lazy"
           decoding="async"
           width="400"
           height="400"
           class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          @error="broken = true"
+          @error="onResponsiveImageError($event) && (broken = true)"
         />
         <div v-else class="flex h-full w-full items-center justify-center text-4xl font-bold uppercase text-brand-text/40">
           {{ product.name?.charAt(0) }}

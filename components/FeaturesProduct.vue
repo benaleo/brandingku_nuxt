@@ -131,7 +131,7 @@ async function quickAdd(product: FeaturedProductItem) {
                         class="relative p-0 aspect-square overflow-hidden opacity-80 hover:opacity-100 transition-opacity"
                       >
                         <img
-                          :src="mediaUrl(product.image)"
+                          v-bind="responsiveImage(mediaUrl(product.image), '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')"
                           :alt="product.name"
                           class="w-full aspect-square object-cover rounded-t-lg"
                           loading="lazy"

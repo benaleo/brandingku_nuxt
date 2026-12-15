@@ -191,7 +191,7 @@ useCollectionSchema({
           <div class="relative aspect-[4/3] overflow-hidden bg-slate-800">
             <img
               v-if="coverOf(p)"
-              :src="coverOf(p)"
+              v-bind="responsiveImage(coverOf(p), '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')"
               :alt="$t('app.portfolioPage.imageAlt', { title: p.title, n: 1 })"
               loading="lazy"
               class="size-full object-cover transition-transform duration-500 group-hover:scale-105"

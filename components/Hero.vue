@@ -125,7 +125,7 @@ onBeforeUnmount(() => clearInterval(timer))
               @click="pos(i) !== 0 && bringToFront(i)"
             >
               <img
-                :src="card.image"
+                v-bind="responsiveImage(card.image, '(min-width: 1024px) 480px, 90vw')"
                 :alt="card.title || 'Brandingku'"
                 width="800"
                 height="800"

@@ -56,6 +56,7 @@ const router = useRouter();
 const config = useRuntimeConfig();
 const STORAGE_URL = config.public.STORAGE_URL;
 const mediaUrl = useMediaUrl();
+const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
 
 // MARK : SORT OPTIONS (backend whitelist: name, created_at, updated_at)
 const sortOptions = [
@@ -425,11 +426,11 @@ onBeforeUnmount(() => observer?.disconnect());
           <div class="relative aspect-square overflow-hidden bg-muted/50">
             <img
               v-if="product.image && !brokenImages[product.id]"
-              :src="mediaUrl(product.image)"
+              v-bind="responsiveImage(mediaUrl(product.image), CARD_SIZES, false)"
               :alt="product.name"
               loading="lazy"
               class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              @error="brokenImages[product.id] = true"
+              @error="onResponsiveImageError($event) && (brokenImages[product.id] = true)"
             />
             <div
               v-else
@@ -693,12 +694,12 @@ onBeforeUnmount(() => observer?.disconnect());
                     <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                       <img
                         v-if="product.image && !brokenImages[product.id]"
-                        :src="mediaUrl(product.image)"
+                        v-bind="responsiveImage(mediaUrl(product.image), '56px', false)"
                         :alt="product.name"
                         loading="lazy"
                         decoding="async"
                         class="h-full w-full object-cover"
-                        @error="brokenImages[product.id] = true"
+                        @error="onResponsiveImageError($event) && (brokenImages[product.id] = true)"
                       />
                     </div>
                     <div class="min-w-0">

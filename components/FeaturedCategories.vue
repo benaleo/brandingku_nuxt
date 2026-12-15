@@ -27,11 +27,13 @@ const STORAGE_URL = config.public.STORAGE_URL;
                 class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4"
               >
                 <!-- landing image set in the category form; falls back to the list image -->
-                <nuxt-img
-                  :src="`${STORAGE_URL}${category.landing_image || category.image}`"
+                <img
+                  v-bind="responsiveImage(`${STORAGE_URL}${category.landing_image || category.image}`, '100px')"
                   :alt="category.name"
                   width="100"
                   height="100"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <h3 class="font-medium text-center">{{ category.name }}</h3>
