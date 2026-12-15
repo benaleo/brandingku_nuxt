@@ -2,19 +2,19 @@ import { defineEventHandler, readBody, getHeader, setResponseStatus } from 'h3'
 import type { H3Event } from 'h3'
 import { useRuntimeConfig } from '#imports'
 
-// login, register and refresh hand the token to the proxy. It always sets the readable session
+// login, register, refresh and changePassword hand the token to the proxy. It always sets the readable session
 // summary; with NUXT_HTTP_ONLY_SESSION it also keeps the token in an HttpOnly cookie and strips it
 // from the response, so it never reaches browser JavaScript.
 const syncSessionCookie = (event: H3Event, data: any) => {
   if (!data || typeof data !== 'object') return
-  const holder = [data.login, data.register, data.refreshToken].find((h) => typeof h?.token === 'string' && h.token)
+  const holder = [data.login, data.register, data.refreshToken, data.changePassword].find((h) => typeof h?.token === 'string' && h.token)
   if (holder) {
     setSessionInfoCookie(event, holder.token)
     if (useRuntimeConfig(event).httpOnlySession) {
       setSessionCookie(event, holder.token)
       holder.token = ''
     }
-  } else if (data.logout === true) clearSessionCookie(event)
+  } else if (data.logout === true || data.logoutAllSessions === true) clearSessionCookie(event)
 }
 
 export default defineEventHandler(async (event) => {

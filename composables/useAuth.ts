@@ -120,6 +120,23 @@ export const useAuth = () => {
         }
     }
 
+    // Logout everywhere -> revokes every session of this account, then clears this device
+    const logoutAll = async () => {
+        loading.value = true
+        error.value = null
+        try {
+            const data = await gqlFetch<{ logoutAllSessions: boolean }>('mutation LogoutAllSessions { logoutAllSessions }', {}, { auth: true })
+            await session.clear()
+            user.value = null
+            return data.logoutAllSessions
+        } catch (err: any) {
+            error.value = err.message || 'Logout failed'
+            throw err
+        } finally {
+            loading.value = false
+        }
+    }
+
     // Refresh token -> returns token
     const refreshToken = async () => {
         loading.value = true
@@ -152,6 +169,7 @@ export const useAuth = () => {
         register,
         login,
         logout,
+        logoutAll,
         refreshToken,
     }
 }

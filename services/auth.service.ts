@@ -4,6 +4,7 @@ interface AuthService {
     login: (email: string, password: string) => Promise<{ role: string }>;
     register: (name: string, email: string, password: string) => Promise<{ token: string; user: { email: string; name: string } }>;
     logout: () => void;
+    logoutAll: () => Promise<boolean>;
     refreshToken: () => Promise<{ role: string }>;
     user: Ref<{ email: string; name: string } | null>;
     loading: Ref<boolean>;
@@ -19,6 +20,7 @@ export const useAuthService = (): AuthService => {
         login: auth.login,
         register: auth.register,
         logout: auth.logout,
+        logoutAll: auth.logoutAll,
         refreshToken: auth.refreshToken,
         user: auth.user,
         loading: auth.loading,
