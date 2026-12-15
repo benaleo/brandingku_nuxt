@@ -107,7 +107,9 @@ export default defineNuxtConfig({
     componentDir: './components/ui'
   },
   colorMode: {
-    preference: 'system', // default value of $colorMode.preference
+    // dark theme is not supported: the .dark tokens are partial and classSuffix is '-mode', so the
+    // class Tailwind expects (.dark) is never set. Pinned to light so no half-dark page can appear.
+    preference: 'light',
     fallback: 'light', // fallback value if not system preference found
     hid: 'nuxt-color-mode-script',
     globalName: '__NUXT_COLOR_MODE__',
