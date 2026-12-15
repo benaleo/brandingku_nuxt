@@ -5,7 +5,7 @@ import {DialogClose, DialogTitle} from "~/components/ui/dialog";
 
 defineProps({
   src: String,
-  alt: String,
+  alt: { type: String, default: '' },
   class: String
 })
 </script>
@@ -13,7 +13,7 @@ defineProps({
 <template>
   <Dialog>
     <DialogTrigger as-child>
-      <button>
+      <button type="button" :aria-label="alt || 'View image'">
         <img :src :alt :class>
       </button>
     </DialogTrigger>

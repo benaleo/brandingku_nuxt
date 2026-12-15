@@ -12,23 +12,23 @@ import type { AppNotification } from '~/types/notification.type'
 const route = useRoute()
 const router = useRouter()
 const { feed, badge, titleOf, timeAgo, refresh, markRead, markAllRead, start, stop } = useStaffNotifications()
-const token = useCookie<string | null>('token', { sameSite: 'lax' })
+const { loggedIn } = useSession()
 const open = ref(false)
 
 onMounted(() => {
-  if (!token.value) return
+  if (!loggedIn.value) return
   refresh()
   start()
 })
 onBeforeUnmount(() => stop())
 
-watch(token, (value) => {
+watch(loggedIn, (value) => {
   if (!value) return stop()
   refresh()
   start()
 })
 // catch-up after actions on other pages, and whenever the panel opens
-watch(() => route.path, () => { if (token.value) refresh() })
+watch(() => route.path, () => { if (loggedIn.value) refresh() })
 watch(open, (isOpen) => { if (isOpen) refresh() })
 
 const openNotification = async (n: AppNotification) => {

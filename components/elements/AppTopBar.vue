@@ -23,9 +23,9 @@ const load = async () => {
 }
 watch(() => access.value?.user_id, load, { immediate: true })
 
-const handleLogout = () => {
-  const token = useCookie('token')
-  token.value = null
+const session = useSession()
+const handleLogout = async () => {
+  await session.clear()
   window.location.href = '/'
 }
 </script>

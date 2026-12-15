@@ -11,7 +11,7 @@ definePageMeta({ layout: 'default' })
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const token = useCookie<string | null>('token', { sameSite: 'lax' })
+const { loggedIn, secureId, role } = useSession()
 const uuid = Array.isArray(route.params.uuid) ? route.params.uuid[0] : route.params.uuid
 const { profile, loading, error, getUserProfile } = useUserProfile()
 const { getMyOrderSummary } = useOrderService()
@@ -28,7 +28,7 @@ async function load() {
 }
 
 onMounted(() => {
-  if (!token.value) {
+  if (!loggedIn.value) {
     router.replace({ path: '/console/auth', query: { redirect: route.fullPath } })
     return
   }
@@ -42,24 +42,21 @@ const memberSince = computed(() =>
   profile.value?.created_at ? new Date(profile.value.created_at).toLocaleDateString(dateLocale.value, { month: 'long', year: 'numeric' }) : '',
 )
 // only the account's own profile can change its photo
-const isMe = computed(() => !!token.value && getSecureIdFromToken(token.value) === uuid)
+const isMe = computed(() => loggedIn.value && secureId.value === uuid)
 
 // the session ends on the server too; a failed call still signs out here
 const { logout: endSession } = useAuth()
 const loggingOut = ref(false)
 const logoutOpen = ref(false)
 // same rule as the console guard: every role but user may open the console
-const isStaff = computed(() => {
-  const role = token.value ? decodeToken(token.value)?.role : ''
-  return isMe.value && !!role && role !== 'user'
-})
+const isStaff = computed(() => isMe.value && !!role.value && role.value !== 'user')
 async function logout() {
   logoutOpen.value = false
   loggingOut.value = true
   try {
     await endSession()
   } catch {
-    // useAuth already cleared the token
+    // useAuth already cleared the session
   }
   await router.push('/')
 }

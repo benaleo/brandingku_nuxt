@@ -87,7 +87,7 @@ onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <section class="relative w-full overflow-hidden bg-white">
+  <section class="relative w-full overflow-hidden bg-background">
     <div class="relative bg-[#0f6e2d]">
       <!-- content flows normally so text never gets clipped; top padding clears the fixed navbar -->
       <div class="app-container relative z-10 grid items-center gap-10 px-4 pt-28 pb-10 md:px-6 md:pt-36 md:pb-14 lg:min-h-[calc(100svh-120px)] lg:grid-cols-2 lg:px-8 lg:pt-32">
@@ -195,6 +195,10 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .hero-nav:hover {
   background: #fff;
+}
+.hero-nav:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .hero-waves svg {
   transform: scaleY(-1);

@@ -7,7 +7,7 @@ import type { AppNotification } from '~/types/notification.type'
 // notifications belong to an account; login brings the visitor back here
 definePageMeta({
   middleware: (to) => {
-    if (!useCookie<string | null>('token').value) return navigateTo({ path: '/console/auth', query: { redirect: to.fullPath } })
+    if (!useSession().loggedIn.value) return navigateTo({ path: '/console/auth', query: { redirect: to.fullPath } })
   },
 })
 

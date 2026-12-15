@@ -45,7 +45,7 @@ const STORAGE_URL = config.public.STORAGE_URL;
         <!-- fixed logo box per breakpoint: % widths inside the fit-content track resolve to the image's natural size -->
         <div class="flex animate-scroll gap-6 md:gap-12">
           <div v-for="(client, i) in duplicatedClients" :key="`${client.id ?? client.name}-${i}`" class="client-logo shrink-0">
-            <img :src="`${STORAGE_URL}${client.logo}`" :alt="client.name" class="h-full w-full object-contain">
+            <img :src="`${STORAGE_URL}${client.logo}`" :alt="client.name" loading="lazy" decoding="async" width="160" height="80" class="h-full w-full object-contain">
           </div>
         </div>
       </div>

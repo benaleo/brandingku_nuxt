@@ -9,7 +9,7 @@ definePageMeta({layout: 'default'})
 
 const {t, locale} = useI18n()
 const router = useRouter()
-const token = useCookie<string | null>('token', {sameSite: 'lax'})
+const { loggedIn } = useSession()
 const {getMyOrders} = useOrderService()
 
 useHead(() => ({title: t('app.orderHistoryPage.metaTitle')}))
@@ -56,7 +56,7 @@ watch(status, () => {
 watch(page, load)
 
 onMounted(() => {
-  if (!token.value) {
+  if (!loggedIn.value) {
     router.replace({path: '/console/auth', query: {redirect: '/profile/order-histories'}})
     return
   }

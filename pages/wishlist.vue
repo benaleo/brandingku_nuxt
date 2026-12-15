@@ -9,7 +9,7 @@ const router = useRouter()
 const { t } = useI18n()
 const config = useRuntimeConfig()
 
-useHead(() => ({ title: t('app.wishlistPage.metaTitle') }))
+useHead(() => ({ title: t('app.wishlistPage.metaTitle'), meta: [{ name: 'robots', content: 'noindex' }] }))
 const STORAGE_URL = config.public.STORAGE_URL
 const mediaUrl = useMediaUrl()
 

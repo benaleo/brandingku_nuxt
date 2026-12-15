@@ -18,7 +18,7 @@
           <span class="font-semibold">{{ t("app.chat.title") }}</span>
           <span class="text-xs opacity-80">{{ t("app.chat.subtitle") }}</span>
         </div>
-        <button class="text-primary-foreground/80 hover:text-primary-foreground" @click="toggleOpen">
+        <button type="button" class="text-primary-foreground/80 hover:text-primary-foreground" :aria-label="t('app.chat.close')" @click="toggleOpen">
           <X class="h-5 w-5" />
         </button>
       </div>
@@ -95,14 +95,17 @@
           @input="resizeInput"
           @keydown.enter="onEnter"
         />
-        <Button type="submit" size="icon" :disabled="sending || !draft.trim()">
+        <Button type="submit" size="icon" :aria-label="t('app.chat.send')" :disabled="sending || !draft.trim()">
           <Send class="h-4 w-4" />
         </Button>
       </form>
     </div>
 
     <button
+      type="button"
       class="relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xl transition hover:scale-105"
+      :aria-label="open ? t('app.chat.close') : t('app.chat.open')"
+      :aria-expanded="open"
       @click="toggleOpen"
     >
       <MessageCircle class="h-6 w-6" />

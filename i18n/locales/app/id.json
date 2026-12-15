@@ -112,6 +112,9 @@
       "en": "English"
     },
     "chat": {
+      "close": "Tutup chat",
+      "open": "Buka chat bantuan",
+      "send": "Kirim pesan",
       "title": "Chat Bantuan",
       "subtitle": "Kami siap membantu Anda",
       "placeholder": "Tulis pesan...",

@@ -76,27 +76,17 @@ const writeGuest = (lines: GuestLine[]) => {
   }
 }
 
-// read at call time: other useCookie refs only sync asynchronously after login
-const currentToken = (): string | null => {
-  if (!import.meta.client) return null
-  const match = document.cookie.match(/(?:^|;\s*)token=([^;]*)/)
-  if (!match?.[1]) return null
-  try {
-    const value = decodeURIComponent(match[1])
-    return value && value !== 'null' && value !== 'undefined' ? value.replace(/^"|"$/g, '') : null
-  } catch {
-    return null
-  }
-}
-
 export const useCart = () => {
   const { gqlFetch } = useGql()
   const cart = useState<Cart>('cart', emptyCart)
   const loading = useState<boolean>('cart-loading', () => false)
   const count = computed(() => cart.value.item_count)
 
-  const authed = <T>(query: string, variables: Record<string, any>, token: string) =>
-    gqlFetch<T>(query, variables, { headers: { Authorization: `Bearer ${token}` } })
+  const session = useSession()
+  // read at call time: the shared session state is refreshed right after login and logout
+  const signedIn = () => !!session.sync()
+  const authed = <T>(query: string, variables: Record<string, any>) =>
+    gqlFetch<T>(query, variables, { auth: true })
 
   const preview = async (lines: GuestLine[]) => {
     if (!lines.length) return emptyCart()
@@ -118,9 +108,9 @@ export const useCart = () => {
     if (!import.meta.client) return
     loading.value = true
     try {
-      const token = currentToken()
+      const loggedIn = signedIn()
       const guest = readGuest()
-      if (!token) {
+      if (!loggedIn) {
         const priced = await preview(guest)
         pruneGuest(guest, priced)
         cart.value = priced
@@ -128,12 +118,11 @@ export const useCart = () => {
         const res = await authed<{ mergeCart: Cart }>(
           `mutation mergeCart($items: [CartItemInput!]!) { mergeCart(items: $items) { ${CART_FIELDS} } }`,
           { items: guest },
-          token,
         )
         writeGuest([])
         cart.value = res.mergeCart
       } else {
-        const res = await authed<{ getCart: Cart }>(`query getCart { getCart { ${CART_FIELDS} } }`, {}, token)
+        const res = await authed<{ getCart: Cart }>(`query getCart { getCart { ${CART_FIELDS} } }`, {})
         cart.value = res.getCart
       }
     } finally {
@@ -147,14 +136,13 @@ export const useCart = () => {
   const itemKey = (item: CartItem) => brandingKey(item.brandings.map(b => b.branding_method_id))
 
   const add = async (productAdditionalId: number, quantity: number, note?: string, brandingIds: number[] = []) => {
-    const token = currentToken()
-    if (token) {
+    const loggedIn = signedIn()
+    if (loggedIn) {
       const res = await authed<{ addToCart: Cart }>(
         `mutation addToCart($id: Int!, $qty: Int!, $note: String, $brandings: [Int!]) {
           addToCart(product_additional_id: $id, quantity: $qty, note: $note, branding_ids: $brandings) { ${CART_FIELDS} }
         }`,
         { id: productAdditionalId, qty: quantity, note: note ?? null, brandings: brandingIds.length ? brandingIds : null },
-        token,
       )
       cart.value = res.addToCart
       return
@@ -175,12 +163,11 @@ export const useCart = () => {
 
   // note: undefined keeps the current note
   const update = async (item: CartItem, quantity: number, note?: string) => {
-    const token = currentToken()
-    if (token) {
+    const loggedIn = signedIn()
+    if (loggedIn) {
       const res = await authed<{ updateCartItem: Cart }>(
         `mutation updateCartItem($id: Int!, $qty: Int!, $note: String) { updateCartItem(id: $id, quantity: $qty, note: $note) { ${CART_FIELDS} } }`,
         { id: item.id, qty: quantity, note: note ?? null },
-        token,
       )
       cart.value = res.updateCartItem
       return
@@ -196,12 +183,11 @@ export const useCart = () => {
   }
 
   const remove = async (item: CartItem) => {
-    const token = currentToken()
-    if (token) {
+    const loggedIn = signedIn()
+    if (loggedIn) {
       const res = await authed<{ removeCartItem: Cart }>(
         `mutation removeCartItem($id: Int!) { removeCartItem(id: $id) { ${CART_FIELDS} } }`,
         { id: item.id },
-        token,
       )
       cart.value = res.removeCartItem
       return

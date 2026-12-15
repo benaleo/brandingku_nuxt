@@ -22,7 +22,7 @@
             </p>
           </div>
           <div class="relative flex justify-center">
-            <img src="/images/about/about-hero.png" :alt="$t('app.aboutPage.heroImageAlt')" class="aspect-[4/3] w-full max-w-sm rotate-2 rounded-lg object-cover shadow-2xl lg:max-w-[500px] lg:rotate-3" />
+            <img src="/images/about/about-hero.png" width="584" height="584" fetchpriority="high" :alt="$t('app.aboutPage.heroImageAlt')" class="aspect-[4/3] w-full max-w-sm rotate-2 rounded-lg object-cover shadow-2xl lg:max-w-[500px] lg:rotate-3" />
             <div class="absolute -bottom-4 left-4 rounded-lg bg-white px-4 py-3 text-green-600 shadow-lg sm:left-16">
               <div class="text-2xl font-bold">5+</div>
               <div class="text-xs">{{ $t('app.aboutPage.yearsLabel') }}</div>
@@ -38,12 +38,12 @@
         <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
           <div class="space-y-4">
             <div class="grid grid-cols-2 gap-4 items-end">
-            <img src="/images/about/legacy-1.png" :alt="$t('app.aboutPage.legacyImageAlt', { n: 1 })" class="rounded-lg shadow-md" />
-            <img src="/images/about/legacy-2.png" :alt="$t('app.aboutPage.legacyImageAlt', { n: 2 })" class="rounded-lg shadow-md" />
+            <img src="/images/about/legacy-1.png" width="235" height="313" loading="lazy" decoding="async" :alt="$t('app.aboutPage.legacyImageAlt', { n: 1 })" class="rounded-lg shadow-md" />
+            <img src="/images/about/legacy-2.png" width="235" height="235" loading="lazy" decoding="async" :alt="$t('app.aboutPage.legacyImageAlt', { n: 2 })" class="rounded-lg shadow-md" />
           </div>
           <div class="grid grid-cols-2 gap-4 items-start">
-            <img src="/images/about/legacy-3.png" :alt="$t('app.aboutPage.legacyImageAlt', { n: 3 })" class="rounded-lg shadow-md" />
-            <img src="/images/about/legacy-4.png" :alt="$t('app.aboutPage.legacyImageAlt', { n: 4 })" class="rounded-lg shadow-md" />
+            <img src="/images/about/legacy-3.png" width="235" height="235" loading="lazy" decoding="async" :alt="$t('app.aboutPage.legacyImageAlt', { n: 3 })" class="rounded-lg shadow-md" />
+            <img src="/images/about/legacy-4.png" width="235" height="313" loading="lazy" decoding="async" :alt="$t('app.aboutPage.legacyImageAlt', { n: 4 })" class="rounded-lg shadow-md" />
           </div>
           </div>
           <div>

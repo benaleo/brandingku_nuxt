@@ -23,8 +23,9 @@ const load = async () => {
 }
 onMounted(load)
 
-const logout = () => {
-  useCookie('token').value = null
+const session = useSession()
+const logout = async () => {
+  await session.clear()
   window.location.href = '/'
 }
 

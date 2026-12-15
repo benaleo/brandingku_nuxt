@@ -9,13 +9,22 @@ export const useAuth = () => {
     const user = ref<User | null>(null)
     const loading = ref(false)
     const error = ref<string | null>(null)
-    const token = useCookie<string | null>('token', { sameSite: 'lax' })
+    const session = useSession()
+    // readable copy of the token: only written while NUXT_HTTP_ONLY_SESSION is off, because with it
+    // on the proxy strips the token from the response and keeps it in an HttpOnly cookie
+    const legacyToken = useCookie<string | null>('token', { sameSite: 'lax' })
+    const token = session.token
+    const startSession = (issued: string | null | undefined) => {
+        if (issued) legacyToken.value = issued
+        // the proxy answered with Set-Cookie for the session summary; pick it up
+        return session.sync()
+    }
 
     // Initialize from existing token if any
     onMounted(() => {
         // If you want to decode the token to populate user, do it here.
         // For now we only rely on register response to set user email.
-        if (!token.value) return
+        if (!session.loggedIn.value) return
     })
 
     // Register -> returns user { email }
@@ -44,7 +53,7 @@ export const useAuth = () => {
                 } 
             }>(query, { name, email, password })
             
-            token.value = data.register.token
+            if (!startSession(data.register.token)) throw new Error('Register failed: no session was started')
             user.value = { 
                 email: data.register.user.email,
                 name: data.register.user.name 
@@ -75,8 +84,9 @@ export const useAuth = () => {
             )
             const credentials = await encryptLoginCredentials(email, password, loginEncryptionKey)
             const data = await gqlFetch<{ login: { token: string } }>(query, credentials)
-            token.value = data.login.token || null
-            return { token: token.value }
+            const info = startSession(data.login.token)
+            if (!info) throw new Error('Login failed: no session was started')
+            return { role: info.role }
         } catch (err: any) {
             error.value = err.message || 'Login failed'
             throw err
@@ -96,12 +106,12 @@ export const useAuth = () => {
                 }
             `
             const data = await gqlFetch<{ logout: boolean }>(query, {}, { auth: true })
-            token.value = null
+            await session.clear()
             user.value = null
             return data.logout
         } catch (err: any) {
             // Even if API fails, clear local session to be safe
-            token.value = null
+            await session.clear()
             user.value = null
             error.value = err.message || 'Logout failed'
             throw err
@@ -123,8 +133,8 @@ export const useAuth = () => {
                 }
             `
             const data = await gqlFetch<{ refreshToken: { token: string } }>(query, {}, { auth: true })
-            token.value = data.refreshToken?.token || null
-            return { token: token.value }
+            const info = startSession(data.refreshToken?.token)
+            return { role: info?.role ?? '' }
         } catch (err: any) {
             error.value = err.message || 'Refresh token failed'
             throw err
@@ -138,6 +148,7 @@ export const useAuth = () => {
         loading,
         error,
         token,
+        loggedIn: session.loggedIn,
         register,
         login,
         logout,

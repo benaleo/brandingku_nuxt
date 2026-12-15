@@ -101,6 +101,13 @@ usePageSeo({
   title: () => t('app.portfolioPage.metaTitle'),
   description: () => t('app.portfolioPage.metaDescription'),
 })
+
+useCollectionSchema({
+  name: () => t('app.portfolioPage.metaTitle'),
+  description: () => t('app.portfolioPage.metaDescription'),
+  items: () =>
+    items.value.map((p) => ({ name: p.title, path: `/portfolio/${encodeURIComponent(p.slug)}`, image: p.galleries?.[0] ? mediaUrl(p.galleries[0].file) : null })),
+})
 </script>
 
 <template>

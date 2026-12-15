@@ -1,5 +1,4 @@
 import type {Ref} from 'vue'
-import {useCookie} from '#app'
 import {useRouter} from 'vue-router'
 
 export interface ApiResponse<T> {
@@ -32,7 +31,7 @@ export const useApiFetch = <T>(url: string, options: {
         Object.assign(params, newParams)
     }
     // --- END NEW ---
-    const token = useCookie('token')
+    const session = useSession()
     const router = useRouter()
 
     const data: Ref<T | null> = ref(null)
@@ -83,12 +82,12 @@ export const useApiFetch = <T>(url: string, options: {
             >>(finalUrl, {
                 headers: {
                     'accept': '*/*',
-                    ...(options.isPublic ? {} : { 'Authorization': token.value ? `Bearer ${token.value}` : '' })
+                    ...(options.isPublic ? {} : session.authHeaders())
                 }
             })
 
             if ((response as any)?.status === 403) {
-                token.value = null
+                await session.clear()
                 router.push('/login')
                 return
             }

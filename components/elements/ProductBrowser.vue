@@ -648,7 +648,7 @@ onBeforeUnmount(() => observer?.disconnect());
               enterkeyhint="search"
               autocomplete="off"
               :placeholder="$t('app.productPage.searchPlaceholder')"
-              class="h-12 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-10 text-base outline-none focus:border-green-600 focus:bg-white"
+              class="h-12 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-10 text-base outline-none focus:border-green-600 focus:bg-white focus-visible:ring-2 focus-visible:ring-green-600/40"
             />
             <button
               v-if="searchInput"
@@ -695,6 +695,8 @@ onBeforeUnmount(() => observer?.disconnect());
                         v-if="product.image && !brokenImages[product.id]"
                         :src="mediaUrl(product.image)"
                         :alt="product.name"
+                        loading="lazy"
+                        decoding="async"
                         class="h-full w-full object-cover"
                         @error="brokenImages[product.id] = true"
                       />

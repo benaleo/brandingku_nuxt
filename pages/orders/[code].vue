@@ -20,7 +20,7 @@ const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
 const mediaUrl = useMediaUrl()
-const token = useCookie<string | null>('token', {sameSite: 'lax'})
+const { loggedIn } = useSession()
 const {getMyOrder, submitPaymentProof, cancelMyOrder, respondQuotation, startOnlinePayment, reviewProgress} = useOrderService()
 const code = computed(() => String(route.params.code || ''))
 
@@ -75,7 +75,7 @@ watch(() => order.value && {id: order.value.id, code: order.value.code}, (o) => 
 onBeforeUnmount(() => { widgetDiscussion.value = null })
 
 onMounted(() => {
-  if (!token.value) {
+  if (!loggedIn.value) {
     router.replace({path: '/console/auth', query: {redirect: route.fullPath}})
     return
   }
@@ -375,7 +375,7 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
             </div>
             <form v-if="showRevise" class="mt-3 space-y-2" @submit.prevent="respond('revise')">
               <Label for="revise-msg">{{ $t('app.orderPage.reviseMessage') }}</Label>
-              <textarea id="revise-msg" v-model="reviseMessage" rows="3" maxlength="1000" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-green-600"></textarea>
+              <textarea id="revise-msg" v-model="reviseMessage" rows="3" maxlength="1000" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"></textarea>
               <Button type="submit" size="sm" :disabled="busy || !reviseMessage.trim()">{{ $t('app.orderPage.send') }}</Button>
             </form>
           </section>
@@ -636,7 +636,7 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
           rows="3"
           maxlength="1000"
           :placeholder="$t('app.orderPage.rejectPlaceholder')"
-          class="w-full resize-none rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-red-500"
+          class="w-full resize-none rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         ></textarea>
       </div>
     </ElementsConfirmDialog>

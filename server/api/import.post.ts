@@ -1,4 +1,4 @@
-import { defineEventHandler, readRawBody, getHeader, getCookie, setResponseStatus } from 'h3'
+import { defineEventHandler, readRawBody, getHeader, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from '#imports'
 
 // Proxies the raw multipart upload to the Go backend so the browser never calls
@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
   const API_URL = config.public.API_URL
   if (!API_URL) {
     setResponseStatus(event, 500)
-    return { error: 'API_URL is not configured on the server' }
+    return { error: 'Service is not available' }
   }
 
   let upstream = ''
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
     new URL(upstream)
   } catch {
     setResponseStatus(event, 500)
-    return { error: 'API_URL tidak valid. Periksa konfigurasi server.' }
+    return { error: 'Service is not available' }
   }
 
   const rawBody = await readRawBody(event, false)
@@ -33,19 +33,7 @@ export default defineEventHandler(async (event) => {
     return { error: 'Content-Type unggahan tidak ditemukan.' }
   }
 
-  // Prefer Authorization header from client; otherwise build from cookie (same as gql.post.ts)
-  const reqAuth = getHeader(event, 'authorization') || ''
-  const token = getCookie(event, 'token')
-  const headers: Record<string, string> = {
-    'Content-Type': contentType,
-    'Accept': 'application/json'
-  }
-  if (reqAuth) headers['Authorization'] = reqAuth
-  else if (token) headers['Authorization'] = `Bearer ${token}`
-  // forward the visitor address so the API's per-client rate limits see the real caller
-  // instead of the Cloudflare egress IP shared by every request
-  const clientIP = getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for') || ''
-  if (clientIP) headers['X-Forwarded-For'] = clientIP
+  const headers = upstreamAuthHeaders(event, { 'Content-Type': contentType, 'Accept': 'application/json' })
 
   try {
     // `.raw` keeps the upstream status (202 queued, 200 dry run, 4xx/5xx errors).

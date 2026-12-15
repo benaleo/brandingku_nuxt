@@ -17,6 +17,8 @@ import HeaderProduct from "~/components/HeaderProduct.vue";
 import { ArrowLeftIcon, ChevronLeft, ChevronRight, Bell, BellOff, Check, Heart, MessageCircle, Minus, Plus, ShoppingCart, X } from "lucide-vue-next";
 import { toast } from "vue-sonner";
 
+const sanitize = useSanitizeHtml()
+
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
@@ -88,10 +90,10 @@ watch(previewSample, (open) => {
   if (import.meta.client) document.body.style.overflow = open ? "hidden" : "";
 });
 
-const { token, createWishlist } = useWishlist();
+const { loggedIn, createWishlist } = useWishlist();
 
 const handleAddToWishlist = async () => {
-  if (!token.value) {
+  if (!loggedIn.value) {
     router.push({ path: "/console/auth", query: { redirect: route.fullPath } });
     return;
   }
@@ -217,7 +219,6 @@ const setQuantity = (value: number | string) => {
 };
 
 // buy now skips the cart; guests sign in first and come back to the same checkout
-const authToken = useCookie<string | null>("token", { sameSite: "lax" });
 const handleBuyNow = () => {
   const variant = selectedAdditional.value;
   if (!variant) {
@@ -226,7 +227,7 @@ const handleBuyNow = () => {
   }
   const branding = brandingKey(selectedBrandings.value);
   const target = `/checkout?item=${variant.id}&qty=${quantity.value}${branding ? `&branding=${branding}` : ""}`;
-  if (authToken.value) router.push(target);
+  if (loggedIn.value) router.push(target);
   else router.push({ path: "/console/auth", query: { redirect: target } });
 };
 
@@ -234,7 +235,7 @@ const { add: addToCart } = useCart();
 const adding = ref(false);
 const handleAddToCart = async () => {
   // guests sign in first and come back to this product
-  if (!authToken.value) {
+  if (!loggedIn.value) {
     router.push({ path: "/console/auth", query: { redirect: route.fullPath } });
     return;
   }
@@ -258,7 +259,7 @@ const alertBusy = ref(false);
 const toggleStockAlert = async (subscribe: boolean) => {
   const variant = selectedAdditional.value;
   if (!variant) return;
-  if (!authToken.value) {
+  if (!loggedIn.value) {
     router.push({ path: "/console/auth", query: { redirect: route.fullPath } });
     return;
   }
@@ -730,7 +731,7 @@ definePageMeta({
                   :aria-label="$t('app.cartPage.quantity')"
                   :title="stockAvailable ? undefined : $t('app.productPage.detail.outOfStock')"
                   :disabled="!stockAvailable"
-                  class="h-9 w-20 border-x text-center text-sm outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
+                  class="h-9 w-20 border-x text-center text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
                   @input="previewQuantity(($event.target as HTMLInputElement).value)"
                   @change="setQuantity(($event.target as HTMLInputElement).value)"
                 />
@@ -890,7 +891,7 @@ definePageMeta({
           <div v-if="detail.description" class="mt-8">
             <h3 class="font-medium mb-3">{{ $t('app.productPage.detail.description') }}</h3>
             <div
-              v-html="detail.description"
+              v-html="sanitize(detail.description)"
               class="prose prose-stone prose-a:text-primary prose-a:no-underline prose-a:hover:underline"
             ></div>
           </div>

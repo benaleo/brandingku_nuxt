@@ -29,12 +29,25 @@ const readCookie = (name: string) => {
   return raw === "null" ? "" : raw.replace(/^"|"$/g, "");
 };
 
-const initPayload = () => {
+// A signed-in visitor authenticates with a single-use ticket minted through the proxy, which holds
+// the session token; scripts never see it. If the ticket cannot be minted, a readable legacy token
+// (NUXT_HTTP_ONLY_SESSION off) is sent instead, which the API still accepts.
+const initPayload = async () => {
   const payload: Record<string, string> = {};
-  const token = readCookie("token");
   const guestId = readCookie("chat_guest_id");
-  if (token) payload.Authorization = `Bearer ${token}`;
   if (guestId) payload["X-Chat-Guest-Id"] = guestId;
+  if (!readCookie("logged_in") && !readCookie("token")) return payload;
+  try {
+    const res = await $fetch<{ ticket?: string }>("/api/auth/ws-ticket", { method: "POST", timeout: 10000 });
+    if (res?.ticket) {
+      payload.ticket = res.ticket;
+      return payload;
+    }
+  } catch {
+    // fall through to the legacy token
+  }
+  const token = readCookie("token");
+  if (token) payload.Authorization = `Bearer ${token}`;
   return payload;
 };
 
@@ -61,7 +74,11 @@ const connect = () => {
   const ws = new WebSocket(state.url, "graphql-transport-ws");
   state.ws = ws;
 
-  ws.onopen = () => send({ type: "connection_init", payload: initPayload() });
+  ws.onopen = async () => {
+    const payload = await initPayload();
+    // the socket may have been replaced or closed while the ticket was being fetched
+    if (state.ws === ws) send({ type: "connection_init", payload });
+  };
 
   ws.onmessage = (event) => {
     let msg: any;

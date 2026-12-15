@@ -69,6 +69,15 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
   },
 
+  routeRules: {
+    // the admin console is private: keep it out of search results and render it client-side only
+    '/console/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/api/**': { headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
+    // fingerprinted build output never changes under the same url
+    '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    '/images/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+  },
+
   nitro: {
     preset: process.env.NITRO_PRESET || 'node-server',
     cloudflare: {
@@ -110,6 +119,8 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     apiSecret: '',
+    // NUXT_HTTP_ONLY_SESSION=true keeps the login token in an HttpOnly cookie and out of browser JS
+    httpOnlySession: false,
     public: {
       BASE_URL: process.env.NUXT_PUBLIC_BASE_URL || '',
       API_URL: process.env.NUXT_PUBLIC_API_URL || '',

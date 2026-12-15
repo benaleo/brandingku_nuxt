@@ -25,14 +25,14 @@ import Label from "../ui/label/Label.vue";
 import QuillEditor from "~/components/editor/QuillEditor.vue";
 
 const router = useRouter();
-const { token } = useAuth();
+const { loggedIn } = useSession();
 const currentPath = router.currentRoute.value.path;
 const id = getIdFromPath(router.currentRoute.value.path);
 const config = useRuntimeConfig();
 const STORAGE_URL = config.public.STORAGE_URL;
 
 // Ensure user is authenticated
-if (!token.value) {
+if (!loggedIn.value) {
   toast.error("Please login first");
   navigateTo("/login");
 }

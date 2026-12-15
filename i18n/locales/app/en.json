@@ -112,6 +112,9 @@
       "en": "English"
     },
     "chat": {
+      "close": "Close chat",
+      "open": "Open help chat",
+      "send": "Send message",
       "title": "Help Chat",
       "subtitle": "We're here to help",
       "placeholder": "Type a message...",

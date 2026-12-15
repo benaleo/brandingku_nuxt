@@ -28,7 +28,7 @@ const listeners = new Set<NewItemsListener>()
 // the console bell for staff: order and discussion activity from customers, live over the websocket
 export const useStaffNotifications = () => {
   const { gqlFetch } = useGql()
-  const token = useCookie<string | null>('token', { sameSite: 'lax' })
+  const { loggedIn } = useSession()
   const router = useRouter()
   const feed = useState<StaffNotificationFeed>('staff-notifications', emptyFeed)
   const badge = computed(() => feed.value.unread_count)
@@ -39,7 +39,7 @@ export const useStaffNotifications = () => {
   const timeAgo = (iso: string) => formatRelativeTime(iso, locale.value === 'en' ? 'en-US' : 'id-ID') ?? 'Baru saja'
 
   const run = (query: string, variables: Record<string, any> = {}) =>
-    gqlFetch(query, variables, { headers: { Authorization: `Bearer ${token.value}` } })
+    gqlFetch(query, variables, { auth: true })
 
   const markRead = async (id: number) => {
     await run('mutation markStaffNotificationRead($id: Int!) { markStaffNotificationRead(id: $id) }', { id })
@@ -87,7 +87,7 @@ export const useStaffNotifications = () => {
 
   const refresh = async () => {
     if (!import.meta.client) return
-    if (!token.value) {
+    if (!loggedIn.value) {
       feed.value = emptyFeed()
       return
     }

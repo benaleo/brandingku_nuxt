@@ -32,7 +32,7 @@ const CHAT_MESSAGE_FIELDS = `
 
 export const useChatService = () => {
   const { gqlFetch } = useGql();
-  const token = useCookie<string | null>("token", { sameSite: "lax" });
+  const { loggedIn } = useSession();
   const guestId = useCookie<string | null>("chat_guest_id", {
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 365,
@@ -48,7 +48,7 @@ export const useChatService = () => {
   const sending = ref(false);
   const error = ref<string | null>(null);
 
-  const isLoggedIn = computed(() => Boolean(token.value));
+  const isLoggedIn = computed(() => loggedIn.value);
 
   const chatHeaders = () => {
     const headers: Record<string, string> = {};

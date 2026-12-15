@@ -31,6 +31,11 @@ const { data: portfolio, status } = await useAsyncData(
       }`,
       { slug: slug.value },
     )
+    // a real 404 instead of a 200 "not found" page, so search engines drop the url
+    if (!res.getPublicPortfolio && import.meta.server) {
+      const event = useRequestEvent()
+      if (event) setResponseStatus(event, 404)
+    }
     return res.getPublicPortfolio
   },
   { watch: [slug] },

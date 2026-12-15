@@ -30,7 +30,7 @@ const listeners = new Set<NewItemsListener>()
 // the signed-in account's bell: running quotations plus notifications, kept live over the websocket
 export const useNotifications = () => {
   const { gqlFetch } = useGql()
-  const token = useCookie<string | null>('token', { sameSite: 'lax' })
+  const { loggedIn } = useSession()
   const feed = useState<NotificationFeed>('notifications', emptyFeed)
   const badge = computed(() => feed.value.badge_count)
   const { t, te, locale } = useI18n()
@@ -46,9 +46,8 @@ export const useNotifications = () => {
       : t('app.notifications.statusTitle', { code: n.subject_label, status: statusLabel(n.action) })
   const timeAgo = (iso: string) => formatRelativeTime(iso, locale.value === 'en' ? 'en-US' : 'id-ID') ?? t('app.notifications.justNow')
 
-  // the header comes from this ref: after login, other useCookie refs only catch up asynchronously
   const run = (query: string, variables: Record<string, any> = {}) =>
-    gqlFetch(query, variables, { headers: { Authorization: `Bearer ${token.value}` } })
+    gqlFetch(query, variables, { auth: true })
 
   // pages react to the same subscription; the callback gets the items that arrived since the last refetch
   const onNewNotifications = (cb: NewItemsListener) => {
@@ -86,7 +85,7 @@ export const useNotifications = () => {
 
   const refresh = async () => {
     if (!import.meta.client) return
-    if (!token.value) {
+    if (!loggedIn.value) {
       feed.value = emptyFeed()
       return
     }

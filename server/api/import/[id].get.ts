@@ -1,4 +1,4 @@
-import { defineEventHandler, getHeader, getCookie, getRouterParam, setResponseStatus } from 'h3'
+import { defineEventHandler, getHeader, getRouterParam, setResponseStatus } from 'h3'
 import { useRuntimeConfig } from '#imports'
 
 // Polling endpoint for one import job. Auth is forwarded exactly like gql.post.ts so
@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const API_URL = config.public.API_URL
   if (!API_URL) {
     setResponseStatus(event, 500)
-    return { error: 'API_URL is not configured on the server' }
+    return { error: 'Service is not available' }
   }
 
   const id = getRouterParam(event, 'id') || ''
@@ -17,18 +17,7 @@ export default defineEventHandler(async (event) => {
     return { error: 'ID pekerjaan impor tidak valid.' }
   }
 
-  // Prefer Authorization header from client; otherwise build from cookie (same as gql.post.ts)
-  const reqAuth = getHeader(event, 'authorization') || ''
-  const token = getCookie(event, 'token')
-  const headers: Record<string, string> = {
-    'Accept': 'application/json'
-  }
-  if (reqAuth) headers['Authorization'] = reqAuth
-  else if (token) headers['Authorization'] = `Bearer ${token}`
-  // forward the visitor address so the API's per-client rate limits see the real caller
-  // instead of the Cloudflare egress IP shared by every request
-  const clientIP = getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for') || ''
-  if (clientIP) headers['X-Forwarded-For'] = clientIP
+  const headers = upstreamAuthHeaders(event, { 'Accept': 'application/json' })
 
   let upstream = ''
   try {
@@ -36,7 +25,7 @@ export default defineEventHandler(async (event) => {
     new URL(upstream)
   } catch {
     setResponseStatus(event, 500)
-    return { error: 'API_URL tidak valid. Periksa konfigurasi server.' }
+    return { error: 'Service is not available' }
   }
 
   try {
