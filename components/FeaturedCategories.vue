@@ -24,7 +24,7 @@ const STORAGE_URL = config.public.STORAGE_URL;
           <NuxtLink :to="`/category/${category.slug}`">
             <CardContent class="p-4 flex flex-col items-center">
               <div
-                class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4"
+                class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4"
               >
                 <!-- landing image set in the category form; falls back to the list image -->
                 <nuxt-img

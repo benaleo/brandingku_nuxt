@@ -1,6 +1,6 @@
 <template>
   <Navbar />
-  <main class="bg-green-100 min-h-screen">
+  <main class="bg-brand-soft-strong min-h-screen">
     <slot />
   </main>
   <Footer />

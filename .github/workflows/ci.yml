@@ -34,6 +34,10 @@ jobs:
         env:
           NITRO_PRESET: node-server
 
+      # the Cloudflare preset builds without credentials; deploy is the only step that needs them
+      - name: Build (Cloudflare preset)
+        run: pnpm run build:cf
+
       - name: Typecheck (non-blocking)
         run: pnpm exec nuxi typecheck
         continue-on-error: true

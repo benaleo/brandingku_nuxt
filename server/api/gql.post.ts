@@ -27,7 +27,14 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const { query, variables } = await readBody<{ query: string; variables?: Record<string, any> }>(event)
+    let body: { query?: string; variables?: Record<string, any> } | undefined
+    try {
+      body = await readBody(event)
+    } catch {
+      setResponseStatus(event, 400)
+      return { errors: [{ message: 'Invalid request body' }] }
+    }
+    const { query, variables } = body && typeof body === 'object' ? body : ({} as NonNullable<typeof body>)
     if (!query || typeof query !== 'string') {
       setResponseStatus(event, 400)
       return { errors: [{ message: 'Invalid GraphQL query' }] }

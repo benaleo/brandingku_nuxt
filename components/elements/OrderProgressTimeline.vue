@@ -122,7 +122,7 @@ defineExpose({ resetReview: () => { revising.value = false; revisionNote.value =
             </div>
             <form v-if="revising" class="space-y-2" @submit.prevent="answer(false)">
               <label for="progress-revision" class="sr-only">{{ $t('app.production.revisionPlaceholder') }}</label>
-              <textarea id="progress-revision" v-model="revisionNote" rows="3" maxlength="1000" :placeholder="$t('app.production.revisionPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-green-600" />
+              <textarea id="progress-revision" v-model="revisionNote" rows="3" maxlength="1000" :placeholder="$t('app.production.revisionPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-green-600" />
               <Button type="submit" size="sm" :disabled="busy || !revisionNote.trim()">{{ $t('app.production.sendRevision') }}</Button>
             </form>
           </div>

@@ -317,8 +317,8 @@ onBeforeUnmount(() => observer?.disconnect());
   <!-- inside a page that pads its own content (the category page) the list adds none -->
   <section class="pb-16 pt-6 md:pt-4" :class="scoped ? '' : 'app-container px-4 sm:px-6 lg:px-8'">
     <div ref="listTop" class="scroll-mt-28">
-      <h2 class="text-2xl font-bold capitalize text-gray-900 sm:text-3xl">{{ title || $t('app.productPage.listTitle') }}</h2>
-      <p class="mt-1 text-sm text-gray-500">
+      <h2 class="text-2xl font-bold capitalize text-foreground sm:text-3xl">{{ title || $t('app.productPage.listTitle') }}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">
         <template v-if="loading">{{ $t('app.productPage.loading') }}</template>
         <template v-else>{{ $t('app.productPage.found', { count: totalItems }, totalItems) }}</template>
       </p>
@@ -331,8 +331,8 @@ onBeforeUnmount(() => observer?.disconnect());
           class="inline-flex h-10 min-w-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors"
           :class="
             selectedCategoryId != null
-              ? 'border-green-600 bg-green-50 text-green-800'
-              : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+              ? 'border-brand bg-brand-soft text-brand-text'
+              : 'border-border bg-card text-foreground/80 hover:bg-muted/50'
           "
           @click="openFilter"
         >
@@ -340,13 +340,13 @@ onBeforeUnmount(() => observer?.disconnect());
           <span class="truncate">{{ selectedCategory?.name || $t('app.productPage.filter') }}</span>
           <span
             v-if="selectedCategoryId != null"
-            class="flex h-5 min-w-5 items-center justify-center rounded-full bg-green-600 px-1 text-xs text-white"
+            class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs text-white"
             >1</span
           >
         </button>
         <button
           type="button"
-          class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 sm:px-4"
+          class="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted/50 sm:px-4"
           :aria-label="$t('app.productPage.sort')"
           @click="sortOpen = true"
         >
@@ -358,8 +358,8 @@ onBeforeUnmount(() => observer?.disconnect());
           class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors"
           :class="
             params.keyword
-              ? 'border-green-600 bg-green-50 text-green-800'
-              : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+              ? 'border-brand bg-brand-soft text-brand-text'
+              : 'border-border bg-card text-foreground/80 hover:bg-muted/50'
           "
           :aria-label="$t('app.productPage.search')"
           @click="openSearch"
@@ -372,12 +372,12 @@ onBeforeUnmount(() => observer?.disconnect());
       <div v-if="hasActiveFilters" class="mt-3 flex flex-wrap items-center gap-2">
         <span
           v-if="params.keyword"
-          class="inline-flex max-w-full items-center gap-1 rounded-full bg-gray-100 py-1 pl-3 pr-1 text-xs text-gray-700"
+          class="inline-flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pl-3 pr-1 text-xs text-foreground/80"
         >
           <span class="truncate">"{{ params.keyword }}"</span>
           <button
             type="button"
-            class="rounded-full p-1 hover:bg-gray-200"
+            class="rounded-full p-1 hover:bg-muted-foreground/20"
             :aria-label="$t('app.productPage.clearSearch')"
             @click="clearSearch"
           >
@@ -386,12 +386,12 @@ onBeforeUnmount(() => observer?.disconnect());
         </span>
         <span
           v-if="selectedCategory && !scoped"
-          class="inline-flex max-w-full items-center gap-1 rounded-full bg-gray-100 py-1 pl-3 pr-1 text-xs text-gray-700"
+          class="inline-flex max-w-full items-center gap-1 rounded-full bg-muted py-1 pl-3 pr-1 text-xs text-foreground/80"
         >
           <span class="truncate">{{ selectedCategory.name }}</span>
           <button
             type="button"
-            class="rounded-full p-1 hover:bg-gray-200"
+            class="rounded-full p-1 hover:bg-muted-foreground/20"
             :aria-label="$t('app.productPage.clearCategory')"
             @click="applyParams({ category_id: null })"
           >
@@ -400,7 +400,7 @@ onBeforeUnmount(() => observer?.disconnect());
         </span>
         <button
           type="button"
-          class="text-xs font-medium text-green-700 hover:underline"
+          class="text-xs font-medium text-brand-text hover:underline"
           @click="resetAll"
         >
           {{ $t('app.productPage.resetAll') }}
@@ -419,10 +419,10 @@ onBeforeUnmount(() => observer?.disconnect());
       <article
         v-for="product in products"
         :key="product.id"
-        class="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow hover:shadow-lg"
+        class="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-lg"
       >
         <NuxtLink :to="`/product/${product.slug}`" class="flex flex-1 flex-col">
-          <div class="relative aspect-square overflow-hidden bg-gray-50">
+          <div class="relative aspect-square overflow-hidden bg-muted/50">
             <img
               v-if="product.image && !brokenImages[product.id]"
               :src="mediaUrl(product.image)"
@@ -433,14 +433,14 @@ onBeforeUnmount(() => observer?.disconnect());
             />
             <div
               v-else
-              class="flex h-full w-full items-center justify-center text-4xl font-bold uppercase text-green-700/40"
+              class="flex h-full w-full items-center justify-center text-4xl font-bold uppercase text-brand-text/40"
             >
               {{ product.name?.charAt(0) }}
             </div>
             <ElementsProductBadges :product="product" />
             <button
               type="button"
-              class="absolute inset-x-3 bottom-3 hidden translate-y-2 items-center justify-center gap-1.5 rounded-full bg-white/95 py-2 text-sm font-medium text-gray-900 opacity-0 shadow transition-all focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:flex"
+              class="absolute inset-x-3 bottom-3 hidden translate-y-2 items-center justify-center gap-1.5 rounded-full bg-card/95 py-2 text-sm font-medium text-foreground opacity-0 shadow transition-all focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:flex"
               @click.prevent.stop="openQuickView(product)"
             >
               <Eye class="h-4 w-4" aria-hidden="true" />
@@ -448,7 +448,7 @@ onBeforeUnmount(() => observer?.disconnect());
             </button>
             <button
               type="button"
-              class="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-gray-900 shadow [@media(hover:hover)]:hidden"
+              class="absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-card/95 text-foreground shadow [@media(hover:hover)]:hidden"
               :aria-label="`${$t('app.productPage.quickView')}: ${product.name}`"
               @click.prevent.stop="openQuickView(product)"
             >
@@ -458,22 +458,22 @@ onBeforeUnmount(() => observer?.disconnect());
           <div class="flex flex-1 flex-col p-3 sm:p-4">
             <p
               v-if="product.category?.name"
-              class="truncate text-[11px] font-medium uppercase tracking-wide text-green-700 sm:text-xs"
+              class="truncate text-[11px] font-medium uppercase tracking-wide text-brand-text sm:text-xs"
             >
               {{ product.category.name }}
             </p>
-            <h3 class="mt-0.5 line-clamp-2 text-sm font-semibold text-gray-900 sm:text-base">
+            <h3 class="mt-0.5 line-clamp-2 text-sm font-semibold text-foreground sm:text-base">
               {{ product.name }}
             </h3>
             <div class="mt-auto pt-2">
               <template v-if="productMinPrice(product) > 0">
-                <span class="block text-[11px] text-gray-500">{{ $t('app.productPage.startingFrom') }}</span>
-                <span class="text-sm font-bold text-gray-900 sm:text-base">
+                <span class="block text-[11px] text-muted-foreground">{{ $t('app.productPage.startingFrom') }}</span>
+                <span class="text-sm font-bold text-foreground sm:text-base">
                   {{ formatPrice(productMinPrice(product)) }}
                 </span>
-                <span class="text-xs text-gray-500">{{ $t('app.productPage.perPcs') }}</span>
+                <span class="text-xs text-muted-foreground">{{ $t('app.productPage.perPcs') }}</span>
               </template>
-              <span v-else class="text-sm font-bold text-green-600">{{ $t('app.productPage.askNow') }}</span>
+              <span v-else class="text-sm font-bold text-brand">{{ $t('app.productPage.askNow') }}</span>
             </div>
           </div>
         </NuxtLink>
@@ -485,8 +485,8 @@ onBeforeUnmount(() => observer?.disconnect());
             :aria-label="product.is_wishlisted ? $t('app.productPage.wishlistRemove') : $t('app.productPage.wishlistAdd')"
             :class="
               product.is_wishlisted
-                ? 'border-red-200 text-red-700 hover:bg-red-50'
-                : 'border-green-200 text-green-700 hover:bg-green-50'
+                ? 'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40'
+                : 'border-green-200 dark:border-brand/30 text-brand-text hover:bg-brand-soft'
             "
             @click.stop="handleWishlistToggle(product)"
           >
@@ -512,9 +512,9 @@ onBeforeUnmount(() => observer?.disconnect());
       v-else
       class="mt-6 flex flex-col items-center rounded-2xl border border-dashed px-6 py-16 text-center"
     >
-      <PackageSearch class="h-10 w-10 text-gray-400" />
-      <p class="mt-3 font-semibold text-gray-900">{{ $t('app.productPage.emptyTitle') }}</p>
-      <p class="mt-1 max-w-sm text-sm text-gray-500">
+      <PackageSearch class="h-10 w-10 text-muted-foreground/70" />
+      <p class="mt-3 font-semibold text-foreground">{{ $t('app.productPage.emptyTitle') }}</p>
+      <p class="mt-1 max-w-sm text-sm text-muted-foreground">
         {{ $t('app.productPage.emptyDescription') }}
       </p>
       <Button v-if="hasActiveFilters" variant="outline" class="mt-4" @click="resetAll">
@@ -538,14 +538,14 @@ onBeforeUnmount(() => observer?.disconnect());
     :description="$t('app.productPage.filterDescription')"
   >
     <div v-if="categoriesLoading" class="space-y-2">
-      <div v-for="i in 5" :key="i" class="h-10 animate-pulse rounded-lg bg-gray-100" />
+      <div v-for="i in 5" :key="i" class="h-10 animate-pulse rounded-lg bg-muted" />
     </div>
     <ul v-else class="space-y-1">
       <li>
         <button
           type="button"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-gray-50"
-          :class="selectedCategoryId === null ? 'bg-green-50 text-green-800' : 'text-gray-800'"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-muted/50"
+          :class="selectedCategoryId === null ? 'bg-brand-soft text-brand-text' : 'text-foreground'"
           @click="selectCategory(null)"
         >
           {{ $t('app.productPage.allProducts') }}
@@ -556,22 +556,22 @@ onBeforeUnmount(() => observer?.disconnect());
         <button
           v-if="(childrenMap[parent.id] || []).length"
           type="button"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-gray-800 hover:bg-gray-50"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-muted/50"
           :aria-expanded="!!openParents[parent.id]"
           @click="toggleParent(Number(parent.id))"
         >
           <span class="capitalize">{{ parent.name }}</span>
           <ChevronDown
-            class="h-4 w-4 text-gray-400 transition-transform"
+            class="h-4 w-4 text-muted-foreground/70 transition-transform"
             :class="{ 'rotate-180': openParents[parent.id] }"
           />
         </button>
         <button
           v-else
           type="button"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-gray-50"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium hover:bg-muted/50"
           :class="
-            selectedCategoryId === Number(parent.id) ? 'bg-green-50 text-green-800' : 'text-gray-800'
+            selectedCategoryId === Number(parent.id) ? 'bg-brand-soft text-brand-text' : 'text-foreground'
           "
           @click="selectCategory(Number(parent.id))"
         >
@@ -585,11 +585,11 @@ onBeforeUnmount(() => observer?.disconnect());
           <li v-for="child in childrenMap[parent.id]" :key="child.id">
             <button
               type="button"
-              class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
+              class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-muted/50"
               :class="
                 selectedCategoryId === Number(child.id)
-                  ? 'bg-green-50 font-medium text-green-800'
-                  : 'text-gray-600'
+                  ? 'bg-brand-soft font-medium text-brand-text'
+                  : 'text-muted-foreground'
               "
               @click="selectCategory(Number(child.id))"
             >
@@ -608,8 +608,8 @@ onBeforeUnmount(() => observer?.disconnect());
       <li v-for="option in sortOptions" :key="option.value">
         <button
           type="button"
-          class="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-sm font-medium hover:bg-gray-50"
-          :class="activeSort === option.value ? 'bg-green-50 text-green-800' : 'text-gray-800'"
+          class="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left text-sm font-medium hover:bg-muted/50"
+          :class="activeSort === option.value ? 'bg-brand-soft text-brand-text' : 'text-foreground'"
           @click="selectSort(option.value)"
         >
           {{ sortLabel(option.labelKey) }}
@@ -632,14 +632,14 @@ onBeforeUnmount(() => observer?.disconnect());
         role="dialog"
         aria-modal="true"
         :aria-label="$t('app.productPage.search')"
-        class="fixed inset-0 z-[80] flex flex-col bg-white"
+        class="fixed inset-0 z-[80] flex flex-col bg-card"
       >
         <form
           class="app-container flex w-full items-center gap-2 border-b py-4"
           @submit.prevent="submitSearch"
         >
           <div class="relative flex-1">
-            <Search class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+            <Search class="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground/70" />
             <input
               ref="searchInputEl"
               v-model="searchInput"
@@ -648,12 +648,12 @@ onBeforeUnmount(() => observer?.disconnect());
               enterkeyhint="search"
               autocomplete="off"
               :placeholder="$t('app.productPage.searchPlaceholder')"
-              class="h-12 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-10 text-base outline-none focus:border-green-600 focus:bg-white focus-visible:ring-2 focus-visible:ring-green-600/40"
+              class="h-12 w-full rounded-full border border-border bg-muted/50 pl-10 pr-10 text-base outline-none focus:border-brand focus:bg-card focus-visible:ring-2 focus-visible:ring-brand/40"
             />
             <button
               v-if="searchInput"
               type="button"
-              class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-gray-400 hover:bg-gray-200"
+              class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground/70 hover:bg-muted-foreground/20"
               :aria-label="$t('app.common.clear')"
               @click="clearSearch"
             >
@@ -662,7 +662,7 @@ onBeforeUnmount(() => observer?.disconnect());
           </div>
           <button
             type="button"
-            class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100"
+            class="shrink-0 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
             @click="closeSearch"
           >
             {{ $t('app.common.close') }}
@@ -671,11 +671,11 @@ onBeforeUnmount(() => observer?.disconnect());
 
         <div class="flex-1 overflow-y-auto overscroll-contain">
           <div class="app-container py-4">
-            <p v-if="!searchInput.trim()" class="py-10 text-center text-sm text-gray-500">
+            <p v-if="!searchInput.trim()" class="py-10 text-center text-sm text-muted-foreground">
               {{ $t('app.productPage.searchHint') }}
             </p>
             <template v-else>
-              <p class="mb-3 text-sm text-gray-500">
+              <p class="mb-3 text-sm text-muted-foreground">
                 <template v-if="loading">{{ $t('app.productPage.searching') }}</template>
                 <template v-else>{{ $t('app.productPage.searchResults', { count: totalItems, keyword: params.keyword }, totalItems) }}</template>
               </p>
@@ -687,10 +687,10 @@ onBeforeUnmount(() => observer?.disconnect());
                 <li v-for="product in searchPreview" :key="product.id">
                   <NuxtLink
                     :to="`/product/${product.slug}`"
-                    class="flex items-center gap-3 rounded-xl p-2 hover:bg-gray-50"
+                    class="flex items-center gap-3 rounded-xl p-2 hover:bg-muted/50"
                     @click="closeSearch"
                   >
-                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                       <img
                         v-if="product.image && !brokenImages[product.id]"
                         :src="mediaUrl(product.image)"
@@ -702,13 +702,13 @@ onBeforeUnmount(() => observer?.disconnect());
                       />
                     </div>
                     <div class="min-w-0">
-                      <p class="truncate text-sm font-medium text-gray-900">{{ product.name }}</p>
-                      <p class="truncate text-xs text-gray-500">{{ product.category?.name }}</p>
+                      <p class="truncate text-sm font-medium text-foreground">{{ product.name }}</p>
+                      <p class="truncate text-xs text-muted-foreground">{{ product.category?.name }}</p>
                     </div>
                   </NuxtLink>
                 </li>
               </ul>
-              <p v-else-if="!loading" class="py-10 text-center text-sm text-gray-500">
+              <p v-else-if="!loading" class="py-10 text-center text-sm text-muted-foreground">
                 {{ $t('app.productPage.noMatch') }}
               </p>
               <Button

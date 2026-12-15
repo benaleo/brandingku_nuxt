@@ -496,14 +496,14 @@ definePageMeta({
 
   <!-- back fixed button -->
   <button
-    class="group fixed right-5 lg:right-20 top-24 z-50 p-4 bg-green-200 hover:bg-green-400 rounded-full flex gap-2"
+    class="group fixed right-5 lg:right-20 top-24 z-50 p-4 bg-green-200 hover:bg-green-400 dark:bg-brand/30 dark:hover:bg-brand/50 rounded-full flex gap-2"
     @click="handleBack"
   >
     <span class="group-hover:block hidden">{{ $t('app.productPage.detail.back') }}</span>
     <ArrowLeftIcon class="w-6 h-6" />
   </button>
 
-  <div class="bg-white app-container px-4 pt-8 pb-28 md:pt-10 lg:pb-12">
+  <div class="bg-card app-container px-4 pt-8 pb-28 md:pt-10 lg:pb-12">
     <!-- skeleton until the product arrives -->
     <div v-if="loading || (!detail && !error)" class="space-y-8" role="status" :aria-label="$t('app.productPage.detail.loading')">
       <Skeleton class="h-4 w-56" />
@@ -545,12 +545,12 @@ definePageMeta({
       </div>
     </div>
     <div v-else-if="error" class="flex flex-col items-center gap-4 py-10 text-center">
-      <p class="text-lg font-semibold text-gray-900">
+      <p class="text-lg font-semibold text-foreground">
         {{ error === "Product not found" ? $t('app.productPage.detail.notFound') : $t('app.productPage.detail.loadFailed') }}
       </p>
       <NuxtLink
         to="/product"
-        class="inline-flex items-center justify-center rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700"
+        class="inline-flex items-center justify-center rounded-lg bg-brand px-6 py-3 font-semibold text-white hover:bg-brand-hover"
       >
         {{ $t('app.productPage.detail.browseAll') }}
       </NuxtLink>
@@ -559,7 +559,7 @@ definePageMeta({
     <div v-else-if="detail" class="space-y-8">
       
     <!-- Breadcrumb -->
-    <div class="app-container mx-auto text-sm text-gray-500">
+    <div class="app-container mx-auto text-sm text-muted-foreground">
       <NuxtLink to="/" class="hover:text-primary">{{ $t('app.productPage.detail.home') }}</NuxtLink>
       <span class="mx-1">/</span>
       <span class="hover:text-primary">{{
@@ -584,7 +584,7 @@ definePageMeta({
           <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
             {{ detail.name }}
           </h1>
-          <p v-if="detail.category" class="text-gray-500 mt-1">
+          <p v-if="detail.category" class="text-muted-foreground mt-1">
             {{ detail.category }}
           </p>
 
@@ -595,25 +595,25 @@ definePageMeta({
             </span>
             <span
               v-if="displayedOriginal"
-              class="text-lg text-gray-500 line-through"
+              class="text-lg text-muted-foreground line-through"
             >
               {{ formatIDR(displayedOriginal as number) }}
             </span>
           </div>
-          <p v-if="!isAskAdmin && brandingUnit > 0" class="mt-1 text-sm text-gray-700">
+          <p v-if="!isAskAdmin && brandingUnit > 0" class="mt-1 text-sm text-foreground/80">
             {{ $t('app.productPage.detail.brandingTotal', { branding: formatIDR(brandingUnit), total: formatIDR(displayedPrice + brandingUnit) }) }}
           </p>
 
           <!-- Stock status of the selected variant, above the pickers -->
           <div class="mt-6" role="status">
-            <Badge v-if="displayedStock > 0" variant="secondary" class="bg-green-100 text-green-700">{{ $t('app.productPage.detail.available') }}</Badge>
-            <Badge v-else variant="secondary" class="bg-red-100 text-red-700">{{ $t('app.productPage.detail.unavailable') }}</Badge>
+            <Badge v-if="displayedStock > 0" variant="secondary" class="bg-brand-soft-strong text-brand-text">{{ $t('app.productPage.detail.available') }}</Badge>
+            <Badge v-else variant="secondary" class="bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400">{{ $t('app.productPage.detail.unavailable') }}</Badge>
           </div>
 
           <!-- Color: the product's colour variants, else colours from the selected variant's attributes -->
           <div v-if="colorOptions.length" class="mt-6">
             <h3 class="text-sm font-medium mb-2">
-              {{ $t('app.productPage.detail.color') }}<span v-if="selectedColor" class="font-normal text-gray-500">: {{ selectedColor }}</span>
+              {{ $t('app.productPage.detail.color') }}<span v-if="selectedColor" class="font-normal text-muted-foreground">: {{ selectedColor }}</span>
             </h3>
             <div v-if="detail.colorVariants.length" class="flex flex-wrap gap-2">
               <button
@@ -624,7 +624,7 @@ definePageMeta({
                 :aria-label="c.name"
                 :aria-pressed="c.name === selectedColor"
                 class="flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition-all"
-                :class="c.name === selectedColor ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 hover:border-gray-300'"
+                :class="c.name === selectedColor ? 'border-primary bg-primary/10 text-primary' : 'border-border hover:border-input'"
                 @click="selectedColor = c.name"
               >
                 <img
@@ -634,7 +634,7 @@ definePageMeta({
                   class="size-7 rounded-full object-cover"
                   loading="lazy"
                 />
-                <span v-else class="size-7 rounded-full bg-gray-100"></span>
+                <span v-else class="size-7 rounded-full bg-muted"></span>
                 {{ c.name }}
               </button>
             </div>
@@ -647,7 +647,7 @@ definePageMeta({
                 :class="{
                   'border-primary bg-primary/10 text-primary':
                     color === selectedColor,
-                  'border-gray-200 hover:border-gray-300':
+                  'border-border hover:border-input':
                     color !== selectedColor,
                 }"
               >
@@ -679,7 +679,7 @@ definePageMeta({
             <!-- branding methods, priced per piece at the chosen quantity -->
             <div v-if="brandingOptions.length" class="mt-6">
               <h3 class="text-sm font-medium">{{ $t('app.productPage.detail.branding') }}</h3>
-              <p class="mb-2 text-xs text-gray-500">{{ $t('app.productPage.detail.brandingHint') }}</p>
+              <p class="mb-2 text-xs text-muted-foreground">{{ $t('app.productPage.detail.brandingHint') }}</p>
               <div class="flex flex-col gap-2">
                 <button
                   v-for="b in brandingOptions"
@@ -687,25 +687,25 @@ definePageMeta({
                   type="button"
                   :aria-pressed="selectedBrandings.includes(b.id)"
                   class="flex items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors"
-                  :class="selectedBrandings.includes(b.id) ? 'border-green-600 bg-green-50' : 'border-gray-200 hover:border-gray-300'"
+                  :class="selectedBrandings.includes(b.id) ? 'border-brand bg-brand-soft' : 'border-border hover:border-input'"
                   @click="toggleBranding(b)"
                 >
                   <span
                     class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border"
-                    :class="selectedBrandings.includes(b.id) ? 'border-green-600 bg-green-600 text-white' : 'border-gray-300 bg-white'"
+                    :class="selectedBrandings.includes(b.id) ? 'border-brand bg-brand text-white' : 'border-input bg-card'"
                   >
                     <Check v-if="selectedBrandings.includes(b.id)" class="size-3" />
                   </span>
                   <span class="min-w-0 flex-1">
                     <span class="flex items-baseline justify-between gap-2">
-                      <span class="font-medium text-gray-900">{{ b.name }}</span>
+                      <span class="font-medium text-foreground">{{ b.name }}</span>
                       <span
                         class="shrink-0 text-xs font-semibold"
-                        :class="brandingPriceAt(b.tiers, quantity) == null ? 'text-amber-700' : 'text-green-700'"
+                        :class="brandingPriceAt(b.tiers, quantity) == null ? 'text-amber-700 dark:text-warning-foreground' : 'text-brand-text'"
                       >{{ brandingLabel(b) }}</span>
                     </span>
-                    <span v-if="b.description" class="mt-0.5 block text-xs text-gray-500">{{ b.description }}</span>
-                    <span v-if="b.tiers.length > 1" class="mt-0.5 block text-xs text-gray-500">{{ describeBrandingTiers(b.tiers) }}</span>
+                    <span v-if="b.description" class="mt-0.5 block text-xs text-muted-foreground">{{ b.description }}</span>
+                    <span v-if="b.tiers.length > 1" class="mt-0.5 block text-xs text-muted-foreground">{{ describeBrandingTiers(b.tiers) }}</span>
                   </span>
                 </button>
               </div>
@@ -716,7 +716,7 @@ definePageMeta({
               <div class="inline-flex items-center rounded-md border" :class="{ 'opacity-60': !stockAvailable }">
                 <button
                   type="button"
-                  class="inline-flex size-9 items-center justify-center text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="inline-flex size-9 items-center justify-center text-muted-foreground hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
                   :aria-label="$t('app.cartPage.decrease')"
                   :disabled="!stockAvailable || quantity <= minQty"
                   @click="setQuantity(quantity - 1)"
@@ -731,13 +731,13 @@ definePageMeta({
                   :aria-label="$t('app.cartPage.quantity')"
                   :title="stockAvailable ? undefined : $t('app.productPage.detail.outOfStock')"
                   :disabled="!stockAvailable"
-                  class="h-9 w-20 border-x text-center text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
+                  class="h-9 w-20 border-x text-center text-sm outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground/70"
                   @input="previewQuantity(($event.target as HTMLInputElement).value)"
                   @change="setQuantity(($event.target as HTMLInputElement).value)"
                 />
                 <button
                   type="button"
-                  class="inline-flex size-9 items-center justify-center text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="inline-flex size-9 items-center justify-center text-muted-foreground hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
                   :aria-label="$t('app.cartPage.increase')"
                   :disabled="!stockAvailable"
                   @click="setQuantity(quantity + 1)"
@@ -745,20 +745,20 @@ definePageMeta({
                   <Plus class="size-4" />
                 </button>
               </div>
-              <p v-if="!stockAvailable" class="mt-1 text-xs font-medium text-red-600">
+              <p v-if="!stockAvailable" class="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
                 {{ $t('app.productPage.detail.outOfStock') }} — {{ $t('app.productPage.detail.quantityLocked') }}
               </p>
-              <p v-else-if="minQty > 1" class="mt-1 text-xs text-gray-500">{{ $t('app.cartPage.minQty', { moq: minQty }) }}</p>
-              <p v-if="!isAskAdmin && (quantity > 1 || brandingUnit > 0)" class="mt-1 text-sm text-gray-700">
+              <p v-else-if="minQty > 1" class="mt-1 text-xs text-muted-foreground">{{ $t('app.cartPage.minQty', { moq: minQty }) }}</p>
+              <p v-if="!isAskAdmin && (quantity > 1 || brandingUnit > 0)" class="mt-1 text-sm text-foreground/80">
                 {{ $t('app.productPage.detail.subtotalFor', { qty: quantity, total: formatIDR((displayedPrice + brandingUnit) * quantity) }) }}
               </p>
             </div>
 
             <!-- wholesale price list of the selected variant -->
             <div v-if="priceRows.length" class="mt-4 max-w-sm overflow-hidden rounded-lg border">
-              <p class="bg-gray-50 px-3 py-2 text-sm font-medium">{{ $t('app.productPage.detail.wholesale') }}</p>
+              <p class="bg-muted/50 px-3 py-2 text-sm font-medium">{{ $t('app.productPage.detail.wholesale') }}</p>
               <table class="w-full text-sm">
-                <thead class="text-left text-xs text-gray-500">
+                <thead class="text-left text-xs text-muted-foreground">
                   <tr>
                     <th class="px-3 py-1.5 font-normal">{{ $t('app.productPage.detail.wholesaleQty') }}</th>
                     <th class="px-3 py-1.5 text-right font-normal">{{ $t('app.productPage.detail.wholesalePrice') }}</th>
@@ -770,7 +770,7 @@ definePageMeta({
                     :key="row.from"
                     class="border-t"
                     :class="[
-                      i === activeRow ? 'bg-green-50 font-semibold text-green-800' : 'hover:bg-gray-50',
+                      i === activeRow ? 'bg-brand-soft font-semibold text-brand-text' : 'hover:bg-muted/50',
                       stockAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
                     ]"
                     :aria-current="i === activeRow ? 'true' : undefined"
@@ -784,13 +784,13 @@ definePageMeta({
                 </tbody>
               </table>
             </div>
-            <div class="mt-3 text-sm text-gray-700 space-y-1">
+            <div class="mt-3 text-sm text-foreground/80 space-y-1">
               <div v-if="displayedMoq != null">
-                <span class="text-gray-500">{{ $t('app.productPage.detail.moq') }}</span>
+                <span class="text-muted-foreground">{{ $t('app.productPage.detail.moq') }}</span>
                 <span class="font-medium">{{ displayedMoq }}</span>
               </div>
               <div v-if="displayedDiscountInfo">
-                <span class="text-gray-500">{{ $t('app.productPage.detail.discount') }}</span>
+                <span class="text-muted-foreground">{{ $t('app.productPage.detail.discount') }}</span>
                 <span class="font-medium">{{ displayedDiscountInfo }}</span>
               </div>
             </div>
@@ -799,13 +799,13 @@ definePageMeta({
           <!-- Add to Cart -->
           <!-- fixed action bar on mobile, inline from lg -->
           <div
-            class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:static lg:z-auto lg:mt-8 lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+            class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:static lg:z-auto lg:mt-8 lg:gap-6 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
           >
             <template v-if="selectedAdditional && displayedStock <= 0">
               <Button
                 v-if="selectedAdditional.stock_alert_subscribed"
                 variant="outline"
-                class="h-11 flex-1 gap-2 border-green-600 text-green-700 hover:bg-green-50 lg:h-9"
+                class="h-11 flex-1 gap-2 border-brand text-brand-text hover:bg-brand-soft lg:h-9"
                 :disabled="alertBusy"
                 @click="toggleStockAlert(false)"
               >
@@ -813,27 +813,27 @@ definePageMeta({
                 <span class="truncate">{{ $t('app.productPage.detail.notifySubscribed') }}</span>
                 <span class="text-xs font-normal underline">{{ $t('app.productPage.detail.notifyCancel') }}</span>
               </Button>
-              <Button v-else class="h-11 flex-1 gap-2 bg-green-600 text-white hover:bg-green-700 lg:h-9" :disabled="alertBusy" @click="toggleStockAlert(true)">
+              <Button v-else class="h-11 flex-1 gap-2 bg-brand text-white hover:bg-brand-hover lg:h-9" :disabled="alertBusy" @click="toggleStockAlert(true)">
                 <Bell class="h-4 w-4" />
                 {{ $t('app.productPage.detail.notifyMe') }}
               </Button>
             </template>
             <template v-else-if="isAskAdmin">
-              <Button variant="outline" class="h-11 flex-1 gap-2 border-green-600 text-green-700 hover:bg-green-50 lg:h-9" @click="askAdmin">
+              <Button variant="outline" class="h-11 flex-1 gap-2 border-brand text-brand-text hover:bg-brand-soft lg:h-9" @click="askAdmin">
                 <MessageCircle class="h-4 w-4" />
                 {{ $t('app.productPage.detail.askAdmin') }}
               </Button>
-              <Button v-if="selectedAdditional" class="h-11 flex-1 bg-green-600 text-white hover:bg-green-700 lg:h-9" @click="handleBuyNow">
+              <Button v-if="selectedAdditional" class="h-11 flex-1 bg-brand text-white hover:bg-brand-hover lg:h-9" @click="handleBuyNow">
                 {{ $t('app.productPage.detail.requestQuote') }}
               </Button>
             </template>
             <template v-else>
-              <Button class="h-11 flex-1 bg-green-600 text-white hover:bg-green-700 lg:h-9" :disabled="adding" @click="handleBuyNow">{{ $t('app.productPage.detail.buyNow') }}</Button>
-              <Button variant="outline" :aria-label="$t('app.productPage.detail.addToCart')" :title="$t('app.productPage.detail.addToCart')" class="h-11 w-11 shrink-0 border-green-200 text-green-700 hover:bg-green-50 lg:h-9 lg:w-9" :disabled="adding" @click="handleAddToCart">
+              <Button class="h-11 flex-1 bg-brand text-white hover:bg-brand-hover lg:h-9" :disabled="adding" @click="handleBuyNow">{{ $t('app.productPage.detail.buyNow') }}</Button>
+              <Button variant="outline" :aria-label="$t('app.productPage.detail.addToCart')" :title="$t('app.productPage.detail.addToCart')" class="h-11 w-11 shrink-0 border-green-200 dark:border-brand/30 text-brand-text hover:bg-brand-soft lg:h-9 lg:w-9" :disabled="adding" @click="handleAddToCart">
                 <ShoppingCart class="size-5" />
               </Button>
             </template>
-            <Button variant="outline" :aria-label="$t('app.productPage.wishlistAdd')" :title="$t('app.productPage.wishlistAdd')" class="h-11 w-11 shrink-0 border-green-200 text-green-700 hover:bg-green-50 lg:h-9 lg:w-9" @click="handleAddToWishlist">
+            <Button variant="outline" :aria-label="$t('app.productPage.wishlistAdd')" :title="$t('app.productPage.wishlistAdd')" class="h-11 w-11 shrink-0 border-green-200 dark:border-brand/30 text-brand-text hover:bg-brand-soft lg:h-9 lg:w-9" @click="handleAddToWishlist">
               <Heart class="size-5" />
             </Button>
           </div>
@@ -844,7 +844,7 @@ definePageMeta({
               {{ $t('app.productPage.detail.brandingServices') }}
             </h3>
             <div
-              class="flex items-start justify-between gap-4 rounded-xl border bg-white p-4"
+              class="flex items-start justify-between gap-4 rounded-xl border bg-card p-4"
               @mouseenter="stopRotation"
               @mouseleave="startRotation"
               @focusin="stopRotation"
@@ -855,12 +855,12 @@ definePageMeta({
                   <button
                     type="button"
                     class="w-full rounded-lg px-2 py-1.5 text-left text-sm transition-colors"
-                    :class="index === currentIndex ? 'bg-green-50 font-medium text-green-800' : 'text-gray-700 hover:bg-gray-50'"
+                    :class="index === currentIndex ? 'bg-brand-soft font-medium text-brand-text' : 'text-foreground/80 hover:bg-muted/50'"
                     :aria-pressed="index === currentIndex"
                     @click="selectSample(index)"
                   >
                     {{ sample.name }}
-                    <span v-if="sample.description" class="mt-0.5 block truncate text-xs font-normal text-gray-500">
+                    <span v-if="sample.description" class="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
                       {{ sample.description }}
                     </span>
                   </button>
@@ -869,7 +869,7 @@ definePageMeta({
               <button
                 v-if="currentSample"
                 type="button"
-                class="shrink-0 self-center overflow-hidden rounded-lg ring-1 ring-gray-200 transition hover:ring-green-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+                class="shrink-0 self-center overflow-hidden rounded-lg ring-1 ring-border transition hover:ring-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 :aria-label="currentSample.name"
                 @click="openPreview"
               >
@@ -880,7 +880,7 @@ definePageMeta({
                     :alt="currentSample.name"
                     width="150"
                     height="150"
-                    class="h-[150px] w-[150px] bg-white object-contain"
+                    class="h-[150px] w-[150px] bg-card object-contain"
                   />
                 </Transition>
               </button>
@@ -914,7 +914,7 @@ definePageMeta({
                 :key="idx"
                 class="flex justify-between gap-4 border-b py-2"
               >
-                <span class="shrink-0 text-gray-500">{{ kv.key }}</span>
+                <span class="shrink-0 text-muted-foreground">{{ kv.key }}</span>
                 <span class="text-right font-medium">{{ kv.value }}</span>
               </div>
             </div>
@@ -931,7 +931,7 @@ definePageMeta({
       <section v-if="similar.length" class="mt-10" aria-labelledby="similar-products-title">
         <Carousel v-slot="{ canScrollPrev, canScrollNext, scrollPrev, scrollNext }" :opts="{ align: 'start', slidesToScroll: 'auto', loop: true }" :plugins="similarAutoplay" class="mt-4">
           <div class="flex items-center justify-between gap-3">
-            <h2 id="similar-products-title" class="text-xl font-semibold text-slate-900">{{ $t('app.productPage.detail.similar') }}</h2>
+            <h2 id="similar-products-title" class="text-xl font-semibold text-foreground">{{ $t('app.productPage.detail.similar') }}</h2>
             <div class="flex gap-2">
               <Button variant="outline" size="icon" class="size-9 rounded-full" :disabled="!canScrollPrev" :aria-label="$t('app.common.previous')" @click="scrollPrev">
                 <ChevronLeft class="size-4" />

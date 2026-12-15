@@ -172,6 +172,7 @@
       "downloadCatalogOf": "Unduh katalog {name}"
     },
     "common": {
+      "send": "Kirim",
       "close": "Tutup",
       "clear": "Kosongkan",
       "table": {

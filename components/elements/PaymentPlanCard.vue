@@ -145,7 +145,7 @@ const submit = async () => {
       <div v-if="mode === 'percent'" class="space-y-2">
         <label for="dp-percent" class="sr-only">{{ $t('app.paymentPlan.percent') }}</label>
         <div class="flex items-center gap-2">
-          <input id="dp-percent" v-model="percent" type="number" inputmode="decimal" min="50" max="99.99" step="1" class="h-10 w-28 rounded-md border px-3 text-base outline-none focus:ring-2 focus:ring-green-600/40 md:text-sm">
+          <input id="dp-percent" v-model="percent" type="number" inputmode="decimal" min="50" max="99.99" step="1" class="h-10 w-28 rounded-md border px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-green-600/40 md:text-sm">
           <span class="text-sm text-slate-600">%</span>
         </div>
         <div class="flex flex-wrap gap-2">

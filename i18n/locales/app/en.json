@@ -172,6 +172,7 @@
       "downloadCatalogOf": "Download the {name} catalog"
     },
     "common": {
+      "send": "Send",
       "close": "Close",
       "clear": "Clear",
       "table": {
