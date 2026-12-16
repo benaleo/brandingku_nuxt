@@ -71,10 +71,19 @@ export default defineNuxtConfig({
 
   routeRules: {
     // the admin console is private: keep it out of search results and render it client-side only
-    '/console/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/api/**': { headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
     // fingerprinted build output never changes under the same url
     '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    // personal or transactional pages must never sit in a shared cache (public pages: server/middleware/zz-page-cache.ts)
+    '/cart': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/checkout': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/wishlist': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/notifications': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/orders/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/profile/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/invoice/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/balasan/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/console/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' } },
     '/images/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
   },
 
