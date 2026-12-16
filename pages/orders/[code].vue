@@ -169,7 +169,7 @@ async function settleOnlinePayment(poll: boolean) {
   let paid = false
   for (let i = 0; i < attempts && !unmounted; i++) {
     try {
-      const r = await syncOnlinePayment(code.value)
+      const r = await syncOnlinePayment(order.value?.code ?? code.value)
       paid = r.paid
       if (r.paid || r.status !== 'pending') break
     } catch {

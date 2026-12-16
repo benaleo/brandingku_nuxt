@@ -165,7 +165,7 @@ useHead(() => ({
           </AlertDialogContent>
         </AlertDialog>
 
-        <ConfirmDialog
+        <ElementsConfirmDialog
           v-model:open="logoutAllOpen"
           tone="danger"
           :icon="MonitorOff"
@@ -177,7 +177,7 @@ useHead(() => ({
           @confirm="logoutAllDevices"
         >
           <p v-if="logoutAllFailed" class="mt-2 text-sm text-red-600">{{ $t('app.profileMenu.logoutAllFailed') }}</p>
-        </ConfirmDialog>
+        </ElementsConfirmDialog>
 
         <section class="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4" :aria-label="$t('app.profilePage.statsLabel')">
           <div v-for="s in stats" :key="s.key" class="min-w-0 rounded-xl border bg-white p-4 shadow-sm md:p-5">
