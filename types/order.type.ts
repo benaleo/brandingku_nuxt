@@ -9,6 +9,8 @@ export type OrderStatus =
   | 'completed'
   | 'cancelled'
   | 'expired'
+  // a paid purchase an admin refunded
+  | 'refunded'
   // quotation requests
   | 'requested'
   | 'quoted'
@@ -42,7 +44,7 @@ export type OrderPayment = {
   payer_name: string
   note: string
   paid_on: string
-  status: 'pending' | 'verified' | 'rejected'
+  status: 'pending' | 'verified' | 'rejected' | 'refunded'
   reject_reason?: string | null
   created_at: string
 }
@@ -117,6 +119,28 @@ export type PaymentPlanInput = {
   dp_amount?: number | null
 }
 
+export type OrderRefund = {
+  status: 'processing' | 'succeeded' | 'failed'
+  // midtrans: returned through the gateway; manual: only recorded (cash, transfer)
+  method: 'midtrans' | 'manual'
+  amount: number
+  // console only
+  reason?: string | null
+  error?: string | null
+  restocked_units: number
+  completed_at?: string | null
+  created_at: string
+}
+
+export type RefundOrderInput = {
+  order_id: number
+  reason: string
+  // default true: put back the stock of lines that took it
+  restock?: boolean
+  // record the refund without calling Midtrans
+  mark_manual?: boolean
+}
+
 export type Order = {
   // YYYY-MM-DD, null when unset
   due_date?: string | null
@@ -153,6 +177,13 @@ export type Order = {
   can_submit_payment: boolean
   can_respond_quotation: boolean
   can_pay_online: boolean
+  // console: a paid purchase that can still be refunded
+  can_refund: boolean
+  // console: stock ran short when the payment landed
+  stock_short: boolean
+  // console: units a refund would put back
+  restockable_units: number
+  refund?: OrderRefund | null
   design_file_path: string
   design_file_name: string
   documents: OrderDocument[]

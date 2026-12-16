@@ -653,6 +653,7 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "expired": "Expired",
+      "refunded": "Refunded",
       "requested": "Awaiting quotation",
       "quoted": "Quotation sent",
       "revision_requested": "Revision requested",
@@ -772,8 +773,13 @@
       "paymentStatus": {
         "pending": "Awaiting verification",
         "verified": "Verified",
-        "rejected": "Rejected"
+        "rejected": "Rejected",
+        "refunded": "Refunded"
       },
+      "refundedTitle": "Payment refunded",
+      "refundedBody": "The {amount} payment for this order has been refunded.",
+      "refundedMidtrans": "The money goes back to your original payment method; arrival time depends on your bank or e-wallet.",
+      "refundedManual": "Our team recorded the refund.",
       "cancel": "Cancel order",
       "cancelled": "Order cancelled",
       "cancelReason": "Reason",

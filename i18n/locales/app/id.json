@@ -653,6 +653,7 @@
       "completed": "Selesai",
       "cancelled": "Dibatalkan",
       "expired": "Kedaluwarsa",
+      "refunded": "Direfund",
       "requested": "Menunggu penawaran",
       "quoted": "Penawaran dikirim",
       "revision_requested": "Revisi diminta",
@@ -772,8 +773,13 @@
       "paymentStatus": {
         "pending": "Menunggu verifikasi",
         "verified": "Terverifikasi",
-        "rejected": "Ditolak"
+        "rejected": "Ditolak",
+        "refunded": "Dikembalikan"
       },
+      "refundedTitle": "Dana dikembalikan",
+      "refundedBody": "Pembayaran {amount} untuk pesanan ini sudah direfund.",
+      "refundedMidtrans": "Dana dikembalikan lewat metode pembayaran awal; waktu masuk mengikuti bank atau dompet digital Anda.",
+      "refundedManual": "Pengembalian dana dicatat oleh tim kami.",
       "cancel": "Batalkan pesanan",
       "cancelled": "Pesanan dibatalkan",
       "cancelReason": "Alasan pembatalan",

@@ -13,6 +13,34 @@
       "status": "Status",
       "success": "Success",
       "error": "An error occurred"
+    },
+    "orderRefund": {
+      "button": "Refund",
+      "title": "Refund order",
+      "description": "The whole payment of {amount} goes back to the customer. The order and invoice become Refunded and cannot be reopened.",
+      "reasonLabel": "Refund reason *",
+      "reasonHint": "Only the team sees the reason, not the customer.",
+      "reasonRequired": "A reason is required",
+      "viaMidtrans": "The money returns through Midtrans to the customer's payment method. Unsettled card payments are voided.",
+      "viaManual": "Cash/transfer payment: the refund is only recorded, return the money to the customer yourself.",
+      "markManual": "The money was already returned outside Midtrans (record only, do not call Midtrans)",
+      "restock": "Return stock ({units} units)",
+      "restockNone": "No stock to return",
+      "stockShortTitle": "Stock ran short when the payment landed",
+      "stockShortBody": "Some items of this order never reduced stock, so a refund will not put them back.",
+      "confirm": "Refund now",
+      "success": "Refund recorded",
+      "pending": "Refund is being processed, reload in a moment",
+      "stateTitle": "Refund",
+      "stateSucceeded": "Done {date}",
+      "stateProcessing": "Processing",
+      "stateFailed": "Failed: {error}. Try again with the Refund button.",
+      "methodMidtrans": "via Midtrans",
+      "methodManual": "recorded manually",
+      "restocked": "{units} units returned to stock",
+      "reasonShown": "Reason: {reason}",
+      "eventRefunded": "Order refunded",
+      "eventRestocked": "Stock returned"
     }
   }
 }

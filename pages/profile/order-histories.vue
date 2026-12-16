@@ -16,7 +16,7 @@ useHead(() => ({title: t('app.orderHistoryPage.metaTitle')}))
 
 const STATUSES: OrderStatus[] = [
   'awaiting_shipping_fee', 'pending_payment', 'paid', 'requested', 'quoted', 'revision_requested', 'accepted',
-  'processing', 'shipped', 'completed', 'rejected', 'cancelled', 'expired',
+  'processing', 'shipped', 'completed', 'rejected', 'cancelled', 'expired', 'refunded',
 ]
 const orders = ref<Order[]>([])
 const total = ref(0)
