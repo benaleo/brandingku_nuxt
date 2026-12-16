@@ -1072,6 +1072,10 @@
       "logoutConfirm": "Keluar dari akun ini?",
       "console": "Console",
       "logoutDescription": "Anda akan keluar dari akun ini. Lanjutkan?",
+      "logoutAll": "Keluar dari semua perangkat",
+      "logoutAllConfirm": "Keluar dari semua perangkat?",
+      "logoutAllDescription": "Semua perangkat yang masuk ke akun ini, termasuk perangkat ini, akan keluar. Lanjutkan?",
+      "logoutAllFailed": "Gagal keluar dari semua perangkat. Coba lagi.",
       "cancel": "Batal"
     }
   }

@@ -1072,6 +1072,10 @@
       "logoutConfirm": "Log out of this account?",
       "console": "Console",
       "logoutDescription": "You will be signed out of this account. Continue?",
+      "logoutAll": "Log out of all devices",
+      "logoutAllConfirm": "Log out of all devices?",
+      "logoutAllDescription": "Every device signed in to this account, including this one, will be signed out. Continue?",
+      "logoutAllFailed": "Could not log out of all devices. Please try again.",
       "cancel": "Cancel"
     }
   }

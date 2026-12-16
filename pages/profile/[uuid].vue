@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Bell, CheckCircle2, ChevronRight, Clock, Heart, LayoutDashboard, LogOut, Mail, MapPin, Package, Phone, Receipt, ShoppingCart, Wallet } from 'lucide-vue-next'
+import { Bell, CheckCircle2, ChevronRight, Clock, Heart, LayoutDashboard, LogOut, MonitorOff, Mail, MapPin, Package, Phone, Receipt, ShoppingCart, Wallet } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { useOrderService } from '~/services/order.service'
@@ -45,9 +45,12 @@ const memberSince = computed(() =>
 const isMe = computed(() => loggedIn.value && secureId.value === uuid)
 
 // the session ends on the server too; a failed call still signs out here
-const { logout: endSession } = useAuth()
+const { logout: endSession, logoutAll: endAllSessions } = useAuth()
 const loggingOut = ref(false)
 const logoutOpen = ref(false)
+const logoutAllOpen = ref(false)
+const loggingOutAll = ref(false)
+const logoutAllFailed = ref(false)
 // same rule as the console guard: every role but user may open the console
 const isStaff = computed(() => isMe.value && !!role.value && role.value !== 'user')
 async function logout() {
@@ -59,6 +62,20 @@ async function logout() {
     // useAuth already cleared the session
   }
   await router.push('/')
+}
+async function logoutAllDevices() {
+  logoutAllFailed.value = false
+  loggingOutAll.value = true
+  try {
+    await endAllSessions()
+  } catch {
+    // the server call failed, so the session is still valid; keep the dialog open
+    logoutAllFailed.value = true
+    loggingOutAll.value = false
+    return
+  }
+  logoutAllOpen.value = false
+  await router.push('/login')
 }
 
 const stats = computed(() => [
@@ -129,6 +146,9 @@ useHead(() => ({
             <Button v-if="isMe" variant="outline" class="flex-1 text-red-600 hover:text-red-700 sm:flex-none" :disabled="loggingOut" @click="logoutOpen = true">
               <LogOut class="size-4" /> {{ $t('app.profileMenu.logout') }}
             </Button>
+            <Button v-if="isMe" variant="outline" class="flex-1 text-red-600 hover:text-red-700 sm:flex-none" :disabled="loggingOut || loggingOutAll" @click="logoutAllFailed = false; logoutAllOpen = true">
+              <MonitorOff class="size-4" /> {{ $t('app.profileMenu.logoutAll') }}
+            </Button>
           </div>
         </section>
 
@@ -144,6 +164,20 @@ useHead(() => ({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        <ConfirmDialog
+          v-model:open="logoutAllOpen"
+          tone="danger"
+          :icon="MonitorOff"
+          :title="$t('app.profileMenu.logoutAllConfirm')"
+          :description="$t('app.profileMenu.logoutAllDescription')"
+          :confirm-label="$t('app.profileMenu.logoutAll')"
+          :cancel-label="$t('app.profileMenu.cancel')"
+          :busy="loggingOutAll"
+          @confirm="logoutAllDevices"
+        >
+          <p v-if="logoutAllFailed" class="mt-2 text-sm text-red-600">{{ $t('app.profileMenu.logoutAllFailed') }}</p>
+        </ConfirmDialog>
 
         <section class="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-4" :aria-label="$t('app.profilePage.statsLabel')">
           <div v-for="s in stats" :key="s.key" class="min-w-0 rounded-xl border bg-white p-4 shadow-sm md:p-5">
