@@ -80,7 +80,11 @@ onMounted(() => {
     router.replace({path: '/console/auth', query: {redirect: route.fullPath}})
     return
   }
-  load().then(clearOrderNotifications)
+  load().then(() => {
+    clearOrderNotifications()
+    // back from the hosted page / popup redirect: the webhook may not have landed yet
+    if (returnedFromGateway.value && order.value) settleOnlinePayment(true).catch(() => {})
+  })
 })
 
 // customer notifications for this order refetch it quietly and are marked read like on open
@@ -211,7 +215,7 @@ async function payOnline() {
           onClosedWithoutPay: () => {
             if (finished) return
             toast.info(t('app.orderPage.onlineClosed'))
-            settleOnlinePayment(false).catch(() => {}).finally(() => { paying.value = false })
+            settleOnlinePayment(true).catch(() => {}).finally(() => { paying.value = false })
           },
         })
         return
