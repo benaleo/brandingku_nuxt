@@ -140,6 +140,13 @@ export default defineNuxtConfig({
       // public by design (Snap client key); the Midtrans server key lives only in brandingku_go
       midtransClientKey: process.env.NUXT_PUBLIC_MIDTRANS_CLIENT_KEY || '',
       midtransEnv: process.env.NUXT_PUBLIC_MIDTRANS_ENV || 'sandbox',
+      // empty = no Cloudflare Web Analytics beacon (storefront only, never /console)
+      cfAnalyticsToken: process.env.NUXT_PUBLIC_CF_ANALYTICS_TOKEN || '',
+      // empty = Sentry is never loaded; any Sentry-compatible DSN works (GlitchTip too)
+      sentryDsn: process.env.NUXT_PUBLIC_SENTRY_DSN || '',
+      sentryEnv: process.env.NUXT_PUBLIC_SENTRY_ENV || 'production',
+      sentryRelease: process.env.NUXT_PUBLIC_SENTRY_RELEASE || '',
+      sentryTracesSampleRate: Number(process.env.NUXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE || 0) || 0,
     }
   }
 })

@@ -8,6 +8,8 @@ const MIDTRANS_ASSETS = ['https://*.gtflabs.io', 'https://*.midtrans.com']
 // @nuxt/icon falls back to the Iconify API for icons missing from the bundle
 const ICONIFY = ['https://api.iconify.design', 'https://api.simplesvg.com', 'https://api.unisvg.com']
 const CF_INSIGHTS = ['https://static.cloudflareinsights.com', 'https://cloudflareinsights.com']
+// Sentry SaaS ingest hosts; a self-hosted or GlitchTip DSN adds its own origin
+const SENTRY_INGEST = ['https://*.ingest.sentry.io', 'https://*.ingest.de.sentry.io', 'https://*.ingest.us.sentry.io']
 
 const originOf = (url: unknown) => {
   try {
@@ -21,7 +23,9 @@ const originOf = (url: unknown) => {
 let cached: string | null = null
 const buildCsp = () => {
   if (cached) return cached
-  const { API_URL, STORAGE_URL } = useRuntimeConfig().public
+  const { API_URL, STORAGE_URL, sentryDsn } = useRuntimeConfig().public
+  const dsn = String(sentryDsn || '').trim()
+  const sentry = dsn ? [...new Set([originOf(dsn), ...SENTRY_INGEST].filter(Boolean))] : []
   const api = originOf(API_URL)
   const storage = originOf(STORAGE_URL)
   const ws = api ? [api.replace(/^http/, 'ws')] : []
@@ -40,7 +44,7 @@ const buildCsp = () => {
     // rich text and R2 media can point at any https image
     'img-src': ["'self'", 'data:', 'blob:', 'https:'],
     'media-src': ["'self'", 'blob:', ...(storage ? [storage] : [])],
-    'connect-src': ["'self'", ...(api ? [api] : []), ...ws, ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS, ...CF_INSIGHTS, ...ICONIFY],
+    'connect-src': ["'self'", ...(api ? [api] : []), ...ws, ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS, ...CF_INSIGHTS, ...sentry, ...ICONIFY],
     'frame-src': ["'self'", 'blob:', ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS],
     'worker-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
