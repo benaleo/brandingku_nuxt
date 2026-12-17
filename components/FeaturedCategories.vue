@@ -24,11 +24,12 @@ const STORAGE_URL = config.public.STORAGE_URL;
           <NuxtLink :to="`/category/${category.slug}`">
             <CardContent class="p-4 flex flex-col items-center">
               <div
-                class="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4"
+                class="relative w-16 h-16 bg-muted rounded-full overflow-hidden flex items-center justify-center mb-4"
               >
                 <!-- landing image set in the category form; falls back to the list image -->
-                <img
-                  v-bind="responsiveImage(`${STORAGE_URL}${category.landing_image || category.image}`, '100px')"
+                <AtomsLoadingImage
+                  :src="`${STORAGE_URL}${category.landing_image || category.image}`"
+                  sizes="100px"
                   :alt="category.name"
                   width="100"
                   height="100"

@@ -189,13 +189,14 @@ useCollectionSchema({
           @click="openViewer(p)"
         >
           <div class="relative aspect-[4/3] overflow-hidden bg-slate-800">
-            <img
+            <AtomsLoadingImage
               v-if="coverOf(p)"
-              v-bind="responsiveImage(coverOf(p), '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')"
+              :src="coverOf(p)"
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
               :alt="$t('app.portfolioPage.imageAlt', { title: p.title, n: 1 })"
               loading="lazy"
               class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-            >
+            />
             <div v-else class="flex size-full items-center justify-center text-4xl font-bold uppercase text-white/70">
               {{ p.title.charAt(0) }}
             </div>

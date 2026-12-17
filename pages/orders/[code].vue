@@ -496,8 +496,8 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
             <p v-if="dealItems?.length && deal" class="text-xs text-teal-700">{{ $t('app.orderPage.dealPrices', {number: deal.number}) }}</p>
             <ul class="mt-2 divide-y">
               <li v-for="row in itemRows" :key="row.key" class="flex gap-3 py-3">
-                <NuxtLink v-if="row.slug" :to="`/product/${row.slug}`" class="shrink-0">
-                  <img :src="imageSrc(row.image)" :alt="row.name" class="size-16 rounded-lg bg-gray-100 object-cover" onerror="this.src='/images/no-image.jpg'"/>
+                <NuxtLink v-if="row.slug" :to="`/product/${row.slug}`" class="relative block size-16 shrink-0 overflow-hidden rounded-lg">
+                  <AtomsLoadingImage :src="imageSrc(row.image)" :alt="row.name" class="size-full bg-gray-100 object-cover" />
                 </NuxtLink>
                 <div class="min-w-0 flex-1 text-sm">
                   <p class="font-medium">{{ row.name }}</p>

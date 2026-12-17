@@ -71,11 +71,11 @@ watchOnce(emblaMainApi, (emblaMainApi) => {
       <CarouselContent>
         <CarouselItem v-for="(image, index) in images" :key="index">
           <div
-            class="aspect-square cursor-zoom-in overflow-hidden bg-gray-50 sm:rounded-xl sm:border"
+            class="relative aspect-square cursor-zoom-in overflow-hidden bg-gray-50 sm:rounded-xl sm:border"
             @pointerdown="rememberPress"
             @click="openPreview(index, $event)"
           >
-            <img v-bind="responsiveImage(image, MAIN_SIZES)" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async" class="h-full w-full object-cover" draggable="false" />
+            <AtomsLoadingImage :src="image" :sizes="MAIN_SIZES" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async" class="h-full w-full object-cover" draggable="false" />
           </div>
         </CarouselItem>
       </CarouselContent>
@@ -92,8 +92,8 @@ watchOnce(emblaMainApi, (emblaMainApi) => {
         <CarouselItem v-for="(image, index) in images" :key="index" class="pl-0 basis-1/5 cursor-pointer sm:basis-1/4" @click="onThumbClick(index)">
           <div class="p-1" :class="index === selectedIndex ? '' : 'opacity-50'">
             <Card class="flex items-center justify-center py-0 overflow-hidden rounded-lg">
-              <CardContent class="flex items-center justify-center p-0 aspect-square overflow-hidden">
-                <img v-bind="responsiveImage(image, THUMB_SIZES)" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+              <CardContent class="relative flex items-center justify-center p-0 aspect-square overflow-hidden">
+                <AtomsLoadingImage :src="image" :sizes="THUMB_SIZES" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" loading="lazy" decoding="async" class="w-full h-full object-cover" />
               </CardContent>
             </Card>
           </div>
