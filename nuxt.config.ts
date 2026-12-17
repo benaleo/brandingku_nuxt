@@ -135,6 +135,8 @@ export default defineNuxtConfig({
     public: {
       BASE_URL: process.env.NUXT_PUBLIC_BASE_URL || '',
       API_URL: process.env.NUXT_PUBLIC_API_URL || '',
+      // optional origin that proxies only /media to the API (e.g. a Cloudflare-cached domain); empty = use API_URL
+      mediaUrl: process.env.NUXT_PUBLIC_MEDIA_URL || '',
       STORAGE_URL: process.env.NUXT_PUBLIC_STORAGE_URL || '',
       graphqlPath: process.env.NUXT_PUBLIC_GRAPHQL_PATH || '/query',
       // public by design (Snap client key); the Midtrans server key lives only in brandingku_go
