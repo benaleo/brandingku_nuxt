@@ -424,13 +424,14 @@ onBeforeUnmount(() => observer?.disconnect());
       >
         <NuxtLink :to="`/product/${product.slug}`" class="flex flex-1 flex-col">
           <div class="relative aspect-square overflow-hidden bg-muted/50">
-            <img
+            <AtomsLoadingImage
               v-if="product.image && !brokenImages[product.id]"
-              v-bind="responsiveImage(mediaUrl(product.image), CARD_SIZES, false)"
+              :src="mediaUrl(product.image)"
+              :sizes="CARD_SIZES"
               :alt="product.name"
               loading="lazy"
               class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              @error="onResponsiveImageError($event) && (brokenImages[product.id] = true)"
+              @error="brokenImages[product.id] = true"
             />
             <div
               v-else
@@ -691,15 +692,16 @@ onBeforeUnmount(() => observer?.disconnect());
                     class="flex items-center gap-3 rounded-xl p-2 hover:bg-muted/50"
                     @click="closeSearch"
                   >
-                    <div class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
-                      <img
+                    <div class="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+                      <AtomsLoadingImage
                         v-if="product.image && !brokenImages[product.id]"
-                        v-bind="responsiveImage(mediaUrl(product.image), '56px', false)"
+                        :src="mediaUrl(product.image)"
+                        sizes="56px"
                         :alt="product.name"
                         loading="lazy"
                         decoding="async"
                         class="h-full w-full object-cover"
-                        @error="onResponsiveImageError($event) && (brokenImages[product.id] = true)"
+                        @error="brokenImages[product.id] = true"
                       />
                     </div>
                     <div class="min-w-0">

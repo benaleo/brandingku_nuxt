@@ -183,6 +183,8 @@
         "next": "Berikutnya"
       },
       "back": "Kembali",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya",
       "previousImage": "Gambar sebelumnya",
       "nextImage": "Gambar berikutnya"
     },
@@ -281,7 +283,8 @@
         "brandingSamplesHint": "Contoh hasil tiap teknik branding untuk produk ini.",
         "brandingServices": "Layanan Branding",
         "metaDescription": "{name} custom dengan logo perusahaan. Lihat pilihan warna, teknik branding, dan harga grosir di Brandingku.",
-        "quantityLocked": "jumlah tidak dapat diubah"
+        "quantityLocked": "jumlah tidak dapat diubah",
+        "outOfStock": "Stok habis"
       },
       "quickViewDialog": {
         "category": "Kategori:",

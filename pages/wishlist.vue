@@ -105,8 +105,8 @@ const handleRemove = async (productId: number) => {
             :to="`/product/${it.product.slug}`"
             class="group flex items-center gap-3 rounded-xl border bg-white p-2 pr-14 shadow-sm transition hover:border-green-200 hover:shadow-md sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:overflow-hidden sm:p-0"
           >
-            <div class="size-16 shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:aspect-square sm:size-auto sm:w-full sm:rounded-none">
-              <img
+            <div class="relative size-16 shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:aspect-square sm:size-auto sm:w-full sm:rounded-none">
+              <AtomsLoadingImage
                 :src="imageSrc(it.product.image)"
                 :alt="it.product.name"
                 loading="lazy"

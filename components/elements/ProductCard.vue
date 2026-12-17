@@ -32,16 +32,17 @@ const formatPrice = (n: number) =>
   <article class="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-lg">
     <NuxtLink :to="`/product/${product.slug}`" class="flex flex-1 flex-col">
       <div class="relative aspect-square overflow-hidden bg-muted">
-        <img
+        <AtomsLoadingImage
           v-if="product.image && !broken"
-          v-bind="responsiveImage(mediaUrl(product.image), CARD_SIZES, false)"
+          :src="mediaUrl(product.image)"
+          :sizes="CARD_SIZES"
           :alt="product.name"
           loading="lazy"
           decoding="async"
           width="400"
           height="400"
           class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          @error="onResponsiveImageError($event) && (broken = true)"
+          @error="broken = true"
         />
         <div v-else class="flex h-full w-full items-center justify-center text-4xl font-bold uppercase text-brand-text/40">
           {{ product.name?.charAt(0) }}

@@ -35,15 +35,15 @@
           :to="category.slug.startsWith('/') ? category.slug : `/category/${category.slug}`"
           class="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
         >
-          <div class="aspect-square overflow-hidden bg-slate-800">
-            <img
+          <div class="relative aspect-square overflow-hidden bg-muted">
+            <AtomsLoadingImage
               v-if="category.image"
               :src="category.image"
               :alt="category.name"
               loading="lazy"
               class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-            >
-            <div v-else class="flex size-full items-center justify-center text-3xl font-bold uppercase text-white/70">
+            />
+            <div v-else class="flex size-full items-center justify-center bg-slate-800 text-3xl font-bold uppercase text-white/70">
               {{ category.name.charAt(0) }}
             </div>
           </div>

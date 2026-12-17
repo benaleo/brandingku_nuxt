@@ -127,7 +127,7 @@ const chatAboutProduct = () => {
         <!-- gallery -->
         <div class="min-w-0 bg-muted/50 p-4 sm:overflow-y-auto sm:p-6">
           <div class="relative aspect-square overflow-hidden rounded-xl bg-card">
-            <img
+            <AtomsLoadingImage
               v-if="images[active] && !broken[images[active]!]"
               :key="images[active]"
               :src="images[active]"
@@ -162,13 +162,13 @@ const chatAboutProduct = () => {
               v-for="(src, i) in images"
               :key="src"
               type="button"
-              class="h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-card focus-visible:ring-2 focus-visible:ring-green-700"
+              class="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-card focus-visible:ring-2 focus-visible:ring-green-700"
               :class="i === active ? 'border-green-700' : 'border-transparent'"
               :aria-label="$t('app.productPage.detail.imageAlt', { n: i + 1 })"
               :aria-current="i === active ? 'true' : undefined"
               @click="active = i"
             >
-              <img :src="src" alt="" loading="lazy" class="h-full w-full object-cover" />
+              <AtomsLoadingImage :src="src" alt="" loading="lazy" class="h-full w-full object-cover" />
             </button>
           </div>
         </div>

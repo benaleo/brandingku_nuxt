@@ -109,13 +109,14 @@ const carousel = ref<{ scrollPrev: () => void; scrollNext: () => void; canScroll
             :to="`/portfolio/${p.slug}`"
             class="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-slate-900 shadow-sm outline-none ring-1 ring-black/10 transition-shadow duration-500 hover:shadow-xl focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2"
           >
-            <img
+            <AtomsLoadingImage
               v-if="coverOf(p)"
-              v-bind="responsiveImage(coverOf(p), '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 45vw')"
+              :src="coverOf(p)"
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 45vw"
               :alt="p.title"
               loading="lazy"
               class="absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-105 group-hover:brightness-[0.45] group-focus-visible:brightness-[0.45] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            >
+            />
             <div v-else class="absolute inset-0 flex items-center justify-center text-5xl font-bold uppercase text-white/30">
               {{ p.title.charAt(0) }}
             </div>

@@ -261,7 +261,9 @@ async function requestQuote() {
             <h2 class="mb-3 font-semibold text-foreground">{{ $t('app.checkoutPage.items') }}</h2>
             <ul class="divide-y">
               <li v-for="line in preview.lines" :key="`${line.product_additional_id}-${brandingKey(line.brandings.map(b => b.branding_method_id))}`" class="flex gap-3 py-3">
-                <img :src="imageSrc(line.product_image)" :alt="line.product_name" class="size-16 shrink-0 rounded-lg bg-muted object-cover" onerror="this.src='/images/no-image.jpg'"/>
+                <div class="relative size-16 shrink-0 overflow-hidden rounded-lg">
+                  <AtomsLoadingImage :src="imageSrc(line.product_image)" :alt="line.product_name" class="size-full bg-muted object-cover" />
+                </div>
                 <div class="min-w-0 flex-1 text-sm">
                   <p class="font-medium text-foreground">{{ line.product_name }}</p>
                   <p class="text-muted-foreground">{{ line.variant_name }} · {{ line.quantity }} × {{ formatIDR(line.unit_price + line.branding_unit_price) }}</p>
