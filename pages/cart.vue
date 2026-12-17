@@ -138,7 +138,7 @@ const goCheckout = () => loggedIn.value
             class="flex gap-3 rounded-xl border bg-card p-3 shadow-sm sm:gap-4 sm:p-4"
             :class="{ 'opacity-70': !item.available }"
           >
-            <NuxtLink :to="`/product/${item.product_slug}`" class="relative block shrink-0 overflow-hidden rounded-lg">
+            <NuxtLink :to="`/product/${item.product_slug}`" class="relative block shrink-0 self-start overflow-hidden rounded-lg">
               <AtomsLoadingImage
                 :src="imageSrc(item.product_image)"
                 :alt="item.product_name"
