@@ -16,7 +16,7 @@ const route = useRoute()
 const router = useRouter()
 const { feed, badge, refresh, markRead, markAllRead, start, stop } = useNotifications()
 const { reconnect } = useChatSocket()
-const token = useCookie<string | null>('token', { sameSite: 'lax' })
+const { loggedIn } = useSession()
 const open = ref(false)
 
 // admin replies on the customer's own threads pop up unless that thread is on screen;
@@ -32,7 +32,7 @@ const incoming = useDiscussionIncoming(({ message, label, link }) => {
 })
 
 onMounted(() => {
-  if (!token.value) return
+  if (!loggedIn.value) return
   refresh()
   start()
   incoming.start()
@@ -40,7 +40,7 @@ onMounted(() => {
 onBeforeUnmount(() => stop())
 
 // a new login re-authenticates the shared socket so the subscription runs as that account
-watch(token, (value) => {
+watch(loggedIn, (value) => {
   if (!value) {
     incoming.stop()
     return stop()
@@ -51,7 +51,7 @@ watch(token, (value) => {
   incoming.start()
 })
 // cheap catch-up after actions on other pages, and whenever the panel opens
-watch(() => route.path, () => { if (token.value) refresh() })
+watch(() => route.path, () => { if (loggedIn.value) refresh() })
 watch(open, (isOpen) => { if (isOpen) refresh() })
 
 const openNotification = async (n: AppNotification) => {
@@ -62,8 +62,8 @@ const badgeText = computed(() => (badge.value > 99 ? '99+' : String(badge.value)
 </script>
 
 <template>
-  <!-- stays mounted while signed out so the token watcher sees the next login -->
-  <template v-if="token">
+  <!-- stays mounted while signed out so the session watcher sees the next login -->
+  <template v-if="loggedIn">
     <!-- phones open the notifications page instead of a floating panel -->
     <NuxtLink
       to="/notifications"

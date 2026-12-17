@@ -37,11 +37,11 @@ useHead({
           :key="benefit.id"
           :value="benefit.id"
         >
-          <AccordionTrigger class="hover:bg-slate-100 px-4 rounded-md text-left" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+          <AccordionTrigger class="hover:bg-muted px-4 rounded-md text-left" style="font-family: 'Plus Jakarta Sans', sans-serif;">
             {{ getLangValue(benefit.question, locale) }}
           </AccordionTrigger>
           <AccordionContent>
-            <p class="text-gray-600 px-6 py-4 pb-2 border-x border-gray-200" style="font-family: 'Plus Jakarta Sans', sans-serif;">{{ getLangValue(benefit.answer, locale) }}</p>
+            <p class="text-muted-foreground px-6 py-4 pb-2 border-x border-border" style="font-family: 'Plus Jakarta Sans', sans-serif;">{{ getLangValue(benefit.answer, locale) }}</p>
           </AccordionContent>
         </AccordionItem>
       </Accordion>

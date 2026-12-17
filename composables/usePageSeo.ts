@@ -8,7 +8,7 @@ type PageSeo = {
   type?: 'website' | 'article'
 }
 
-const DEFAULT_IMAGE = '/images/loading-logo.png'
+const DEFAULT_IMAGE = '/images/og-default.png'
 const DESCRIPTION_MAX = 160
 const NAMED_ENTITIES: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 

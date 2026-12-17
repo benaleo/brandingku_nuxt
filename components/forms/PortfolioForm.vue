@@ -19,12 +19,12 @@ import GalleryMultiUploadForm from "./GalleryMultiUploadForm.vue";
 import FormButton from "../atoms/FormButton.vue";
 
 const router = useRouter();
-const { token } = useAuth();
+const { loggedIn } = useSession();
 const currentPath = router.currentRoute.value.path;
 const id = getIdFromPath(router.currentRoute.value.path);
 
 // Ensure user is authenticated
-if (!token.value) {
+if (!loggedIn.value) {
   toast.error("Please login first");
   navigateTo("/login");
 }

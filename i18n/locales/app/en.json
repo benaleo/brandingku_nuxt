@@ -112,6 +112,9 @@
       "en": "English"
     },
     "chat": {
+      "close": "Close chat",
+      "open": "Open help chat",
+      "send": "Send message",
       "title": "Help Chat",
       "subtitle": "We're here to help",
       "placeholder": "Type a message...",
@@ -169,6 +172,7 @@
       "downloadCatalogOf": "Download the {name} catalog"
     },
     "common": {
+      "send": "Send",
       "close": "Close",
       "clear": "Clear",
       "table": {
@@ -649,6 +653,7 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "expired": "Expired",
+      "refunded": "Refunded",
       "requested": "Awaiting quotation",
       "quoted": "Quotation sent",
       "revision_requested": "Revision requested",
@@ -768,8 +773,13 @@
       "paymentStatus": {
         "pending": "Awaiting verification",
         "verified": "Verified",
-        "rejected": "Rejected"
+        "rejected": "Rejected",
+        "refunded": "Refunded"
       },
+      "refundedTitle": "Payment refunded",
+      "refundedBody": "The {amount} payment for this order has been refunded.",
+      "refundedMidtrans": "The money goes back to your original payment method; arrival time depends on your bank or e-wallet.",
+      "refundedManual": "Our team recorded the refund.",
       "cancel": "Cancel order",
       "cancelled": "Order cancelled",
       "cancelReason": "Reason",
@@ -806,6 +816,11 @@
       "onlineReturned": "Your payment is being confirmed. Refresh in a moment.",
       "refreshStatus": "Refresh status",
       "onlineFailed": "Could not open the payment page",
+      "onlineSyncing": "Confirming your payment...",
+      "onlinePaid": "Payment received. Thank you!",
+      "onlinePendingNote": "Payment started. We will update this page once it is confirmed.",
+      "onlineClosed": "Payment window closed. You can pay again any time.",
+      "onlineError": "Payment failed. Please try again or use another method.",
       "acceptConfirmTitle": "Accept quotation {number}?",
       "acceptConfirmText": "Our admin will issue the down payment or final invoice once you accept.",
       "rejectConfirmTitle": "Decline quotation {number}?",
@@ -1063,6 +1078,10 @@
       "logoutConfirm": "Log out of this account?",
       "console": "Console",
       "logoutDescription": "You will be signed out of this account. Continue?",
+      "logoutAll": "Log out of all devices",
+      "logoutAllConfirm": "Log out of all devices?",
+      "logoutAllDescription": "Every device signed in to this account, including this one, will be signed out. Continue?",
+      "logoutAllFailed": "Could not log out of all devices. Please try again.",
       "cancel": "Cancel"
     }
   }

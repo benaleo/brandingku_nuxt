@@ -1,14 +1,16 @@
 import { useAuth } from '~/composables/useAuth'
 
 interface AuthService {
-    login: (email: string, password: string) => Promise<{ token: string | null }>;
+    login: (email: string, password: string) => Promise<{ role: string }>;
     register: (name: string, email: string, password: string) => Promise<{ token: string; user: { email: string; name: string } }>;
     logout: () => void;
-    refreshToken: () => Promise<{ token: string | null }>;
+    logoutAll: () => Promise<boolean>;
+    refreshToken: () => Promise<{ role: string }>;
     user: Ref<{ email: string; name: string } | null>;
     loading: Ref<boolean>;
     error: Ref<string | null>;
-    token: Ref<string | null>;
+    token: Readonly<Ref<string | null>>;
+    loggedIn: Readonly<Ref<boolean>>;
 }
 
 export const useAuthService = (): AuthService => {
@@ -18,11 +20,13 @@ export const useAuthService = (): AuthService => {
         login: auth.login,
         register: auth.register,
         logout: auth.logout,
+        logoutAll: auth.logoutAll,
         refreshToken: auth.refreshToken,
         user: auth.user,
         loading: auth.loading,
         error: auth.error,
-        token: auth.token
+        token: auth.token,
+        loggedIn: auth.loggedIn
     }
 }
 

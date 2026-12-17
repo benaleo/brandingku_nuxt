@@ -101,6 +101,13 @@ usePageSeo({
   title: () => t('app.portfolioPage.metaTitle'),
   description: () => t('app.portfolioPage.metaDescription'),
 })
+
+useCollectionSchema({
+  name: () => t('app.portfolioPage.metaTitle'),
+  description: () => t('app.portfolioPage.metaDescription'),
+  items: () =>
+    items.value.map((p) => ({ name: p.title, path: `/portfolio/${encodeURIComponent(p.slug)}`, image: p.galleries?.[0] ? mediaUrl(p.galleries[0].file) : null })),
+})
 </script>
 
 <template>
@@ -184,7 +191,7 @@ usePageSeo({
           <div class="relative aspect-[4/3] overflow-hidden bg-slate-800">
             <img
               v-if="coverOf(p)"
-              :src="coverOf(p)"
+              v-bind="responsiveImage(coverOf(p), '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw')"
               :alt="$t('app.portfolioPage.imageAlt', { title: p.title, n: 1 })"
               loading="lazy"
               class="size-full object-cover transition-transform duration-500 group-hover:scale-105"

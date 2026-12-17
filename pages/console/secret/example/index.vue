@@ -59,7 +59,7 @@ definePageMeta({
 
     <div v-if="fileUrl" class="mt-4">
       <h3>Uploaded File</h3>
-      <img v-if="file?.type.includes('image')" :src="fileUrl" class="max-w-sm" />
+      <img v-if="file?.type.includes('image')" :src="fileUrl" :alt="file?.name || 'Uploaded file preview'" class="max-w-sm" />
       <a v-else :href="fileUrl" target="_blank">View File</a>
     </div>
   </div>

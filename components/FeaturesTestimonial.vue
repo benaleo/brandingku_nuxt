@@ -38,14 +38,14 @@ const onTouchEnd = (e: TouchEvent) => {
 </script>
 
 <template>
-  <div v-if="testimonials.length" class="w-full overflow-x-clip px-4 py-12 bg-[#F2F4F7]">
+  <div v-if="testimonials.length" class="w-full overflow-x-clip px-4 py-12 bg-muted">
     <div class="container max-w-6xl mx-auto py-12">
-      <h2 class="text-3xl font-bold text-center text-gray-800" :class="score?.count ? 'mb-3' : 'mb-12'">{{ $t('app.testimonials.title') }}</h2>
+      <h2 class="text-3xl font-bold text-center text-foreground" :class="score?.count ? 'mb-3' : 'mb-12'">{{ $t('app.testimonials.title') }}</h2>
       <!-- the overall score of the testimonials shown here -->
-      <div v-if="score?.count" class="mb-12 flex flex-wrap items-center justify-center gap-2 text-gray-700">
+      <div v-if="score?.count" class="mb-12 flex flex-wrap items-center justify-center gap-2 text-foreground/80">
         <span class="text-2xl font-bold tabular-nums">{{ score.average.toLocaleString(locale === 'en' ? 'en-US' : 'id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }}</span>
         <ElementsStarRating :model-value="score.average" size="md" />
-        <span class="text-sm text-gray-500">{{ $t('app.testimonials.score', { count: score.count }) }}</span>
+        <span class="text-sm text-muted-foreground">{{ $t('app.testimonials.score', { count: score.count }) }}</span>
       </div>
       
         <!-- md and up: one row that slides -->
@@ -55,8 +55,8 @@ const onTouchEnd = (e: TouchEvent) => {
               <ElementsTestimonialCard :testimonial="t" />
             </CarouselItem>
           </CarouselContent>
-          <CarouselPrevious class="-left-4 bg-white shadow-md xl:-left-12" />
-          <CarouselNext class="-right-4 bg-white shadow-md xl:-right-12" />
+          <CarouselPrevious class="-left-4 bg-card shadow-md xl:-left-12" />
+          <CarouselNext class="-right-4 bg-card shadow-md xl:-right-12" />
         </Carousel>
 
         <!-- phones: a stacked deck; the next button floats under the front card, a swipe works too -->
@@ -86,13 +86,13 @@ const onTouchEnd = (e: TouchEvent) => {
             <button
               v-if="testimonials.length > 1"
               type="button"
-              class="flex size-12 items-center justify-center rounded-full bg-green-600 text-white shadow-lg transition hover:bg-green-700 active:scale-95"
+              class="flex size-12 items-center justify-center rounded-full bg-brand text-white shadow-lg transition hover:bg-brand-hover active:scale-95"
               :aria-label="$t('app.testimonials.next')"
               @click="next"
             >
               <ArrowRight class="size-5" />
             </button>
-            <p class="text-xs text-gray-500 tabular-nums">{{ front + 1 }} / {{ testimonials.length }}</p>
+            <p class="text-xs text-muted-foreground tabular-nums">{{ front + 1 }} / {{ testimonials.length }}</p>
           </div>
         </div>
     </div>

@@ -193,7 +193,7 @@ const reviewState = (r: Testimonial) =>
           </fieldset>
           <div class="space-y-1">
             <label for="claim-reason" class="text-sm font-medium">{{ $t('app.aftercare.claimReason') }}</label>
-            <textarea id="claim-reason" v-model="reason" rows="4" maxlength="2000" :placeholder="$t('app.aftercare.claimReasonPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-green-600" />
+            <textarea id="claim-reason" v-model="reason" rows="4" maxlength="2000" :placeholder="$t('app.aftercare.claimReasonPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-green-600" />
             <p class="text-xs" :class="reason.trim().length >= REASON_MIN ? 'text-slate-500' : 'text-amber-700'">{{ $t('app.aftercare.minChars', { count: reason.trim().length, min: REASON_MIN }) }}</p>
           </div>
           <div class="space-y-1">
@@ -236,7 +236,7 @@ const reviewState = (r: Testimonial) =>
           </div>
           <div class="space-y-1">
             <label for="review-content" class="text-sm font-medium">{{ $t('app.aftercare.content') }}</label>
-            <textarea id="review-content" v-model="content" rows="5" maxlength="2000" :placeholder="$t('app.aftercare.contentPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-green-600" />
+            <textarea id="review-content" v-model="content" rows="5" maxlength="2000" :placeholder="$t('app.aftercare.contentPlaceholder')" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-green-600" />
             <p class="text-xs" :class="contentLength >= CONTENT_MIN ? 'text-slate-500' : 'text-amber-700'">{{ $t('app.aftercare.minChars', { count: contentLength, min: CONTENT_MIN }) }}</p>
           </div>
           <label class="flex cursor-pointer items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">

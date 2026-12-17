@@ -202,6 +202,7 @@ async function handleSubmit() {
             <button 
               type="button" 
               @click="removeGalleryItem(gallery)"
+              aria-label="Remove gallery image"
               class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 shadow-md hover:bg-red-600"
             >
               <Trash2Icon class="w-4 h-4" />
@@ -231,10 +232,11 @@ async function handleSubmit() {
           
           <div v-if="files.length > 0" class="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 mb-2">
             <div v-for="file in files" :key="file.id" class="relative">
-              <img :src="file.preview" class="w-full h-24 object-cover rounded shadow" />
+              <img :src="file.preview" :alt="file.file.name" class="w-full h-24 object-cover rounded shadow" />
               <button
                 type="button"
                 @click.stop="removeFile(file.id)"
+                :aria-label="`Remove ${file.file.name}`"
                 class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 shadow-md hover:bg-red-600"
               >
                 <XIcon class="w-4 h-4" />

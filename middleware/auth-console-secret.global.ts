@@ -2,9 +2,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const secret = to.path.startsWith('/console/secret')
   const auth = to.path.startsWith('/console/auth')
   if (!secret && !auth) return
-  const token = useCookie<string | null>('token')
+  const session = useSession()
   const access = useConsoleAccess()
-  if (!token.value) {
+  if (!session.loggedIn.value) {
     access.clear()
     if (secret) return navigateTo('/console/auth')
     return

@@ -13,6 +13,34 @@
       "status": "Status",
       "success": "Berhasil",
       "error": "Terjadi kesalahan"
+    },
+    "orderRefund": {
+      "button": "Refund",
+      "title": "Refund pesanan",
+      "description": "Seluruh pembayaran {amount} dikembalikan ke customer. Pesanan dan invoice berstatus Direfund dan tidak bisa dibatalkan.",
+      "reasonLabel": "Alasan refund *",
+      "reasonHint": "Alasan hanya terlihat oleh tim, tidak oleh customer.",
+      "reasonRequired": "Alasan wajib diisi",
+      "viaMidtrans": "Dana dikembalikan lewat Midtrans ke metode bayar customer. Kartu yang belum settle dibatalkan (void).",
+      "viaManual": "Pembayaran tunai/transfer: refund hanya dicatat, kembalikan dana ke customer sendiri.",
+      "markManual": "Dana sudah dikembalikan di luar Midtrans (tandai saja, jangan panggil Midtrans)",
+      "restock": "Kembalikan stok ({units} unit)",
+      "restockNone": "Tidak ada stok yang perlu dikembalikan",
+      "stockShortTitle": "Stok kurang saat pembayaran masuk",
+      "stockShortBody": "Sebagian barang pesanan ini tidak pernah mengurangi stok, jadi tidak akan dikembalikan ke stok saat refund.",
+      "confirm": "Refund sekarang",
+      "success": "Refund berhasil dicatat",
+      "pending": "Refund sedang diproses, muat ulang sebentar lagi",
+      "stateTitle": "Refund",
+      "stateSucceeded": "Selesai {date}",
+      "stateProcessing": "Sedang diproses",
+      "stateFailed": "Gagal: {error}. Coba lagi dari tombol Refund.",
+      "methodMidtrans": "lewat Midtrans",
+      "methodManual": "dicatat manual",
+      "restocked": "{units} unit dikembalikan ke stok",
+      "reasonShown": "Alasan: {reason}",
+      "eventRefunded": "Pesanan direfund",
+      "eventRestocked": "Stok dikembalikan"
     }
   }
 }

@@ -111,7 +111,7 @@ const carousel = ref<{ scrollPrev: () => void; scrollNext: () => void; canScroll
           >
             <img
               v-if="coverOf(p)"
-              :src="coverOf(p)"
+              v-bind="responsiveImage(coverOf(p), '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 45vw')"
               :alt="p.title"
               loading="lazy"
               class="absolute inset-0 size-full object-cover transition duration-700 ease-out group-hover:scale-105 group-hover:brightness-[0.45] group-focus-visible:brightness-[0.45] motion-reduce:transition-none motion-reduce:group-hover:scale-100"

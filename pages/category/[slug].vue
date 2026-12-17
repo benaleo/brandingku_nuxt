@@ -6,6 +6,8 @@ import {useGetProductCategoryBySlug, type SubCategory} from '~/services/landing-
 import {Check, ChevronDown, Download, MessageCircle, SlidersHorizontal, X} from 'lucide-vue-next'
 import {Dialog, DialogContent, DialogDescription, DialogTitle} from '~/components/ui/dialog'
 
+const sanitize = useSanitizeHtml()
+
 const route = useRoute()
 const { t } = useI18n()
 const slug = route.params.slug as string
@@ -66,6 +68,15 @@ usePageSeo({
   title: pageTitle,
   description: pageDescription,
   image: () => category.value?.banner_image || category.value?.cover_image,
+})
+
+useCollectionSchema({
+  name: pageTitle,
+  description: pageDescription,
+  items: () =>
+    subCategories.value
+      .filter((s) => s.slug && s.name)
+      .map((s) => ({ name: s.name, path: `/category/${encodeURIComponent(slug)}?sub=${encodeURIComponent(s.slug)}` })),
 })
 
 // Handle filter click - select subcategory when filter is clicked
@@ -134,7 +145,7 @@ definePageMeta({
         <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 break-words">{{ category.name }}</h1>
         <div
           class="text-base sm:text-lg md:text-xl mb-6 text-green-100 break-words [&_p]:mb-2 [&_ul]:list-disc [&_ul]:ml-4 [&_a]:underline [&_a]:text-green-200"
-          v-html="category.description"
+          v-html="sanitize(category.description)"
         ></div>
         <div class="flex flex-col gap-3 sm:flex-row">
           <a
@@ -261,7 +272,7 @@ definePageMeta({
           <h2 class="text-3xl font-bold mb-4">{{ $t('app.categoryPage.detail.subTitle', { name: selectedSubCategory.name }) }}</h2>
           <div 
             class="text-gray-700 mb-6 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:ml-4 [&_a]:underline [&_a]:text-green-600"
-            v-html="selectedSubCategory.description || `<p>${$t('app.categoryPage.detail.subFallback', { name: selectedSubCategory.name.toLowerCase() })}</p>`"
+            v-html="sanitize(selectedSubCategory.description || `<p>${$t('app.categoryPage.detail.subFallback', { name: selectedSubCategory.name.toLowerCase() })}</p>`)"
           ></div>
           <a href="#" class="text-green-600 font-semibold hover:underline">{{ $t('app.categoryPage.detail.sourcing') }}</a>
           <div class="mt-4">

@@ -1,6 +1,6 @@
 import { useGql } from '~/composables/useGql'
 import type { EmailAttachmentInput } from '~/types/admin-smtp.type'
-import type { AdminOrderInput, CheckoutInput, CheckoutItemInput, CheckoutPreview, MyOrderSummary, Order, PaymentPlanInput, ProductionStep } from '~/types/order.type'
+import type { AdminOrderInput, CheckoutInput, CheckoutItemInput, CheckoutPreview, MyOrderSummary, Order, PaymentPlanInput, ProductionStep, RefundOrderInput } from '~/types/order.type'
 
 const DOC_FIELDS = `
   id number type status public_token issue_date due_date total amount_due paid_amount
@@ -11,7 +11,8 @@ const ORDER_FIELDS = `
   customer_name customer_email customer_phone customer_company
   delivery_method shipping_name shipping_phone shipping_address shipping_city shipping_postal_code
   shipping_fee shipping_note tracking_number notes subtotal discount_total voucher_code
-  expires_at paid_at cancelled_at cancel_reason can_cancel can_submit_payment can_respond_quotation can_pay_online
+  expires_at paid_at cancelled_at cancel_reason can_cancel can_submit_payment can_respond_quotation can_pay_online can_refund stock_short restockable_units
+  refund { status method amount reason error restocked_units completed_at created_at }
   design_file_path design_file_name created_at updated_at
   payment_plan production_stage can_review_progress can_ship due_date placed_by_admin
   payment_options { deal_number deal_total min_dp_amount }
@@ -172,14 +173,24 @@ export const useOrderService = () => {
 
   // opens the Midtrans payment page for what is left on one invoice of the order
   const startOnlinePayment = async (code: string, invoiceId?: number) => {
-    const res = await gqlFetch<{ startOnlinePayment: { redirect_url: string; expires_at: string; amount: number } }>(
+    const res = await gqlFetch<{ startOnlinePayment: { redirect_url: string; snap_token: string; expires_at: string; amount: number } }>(
       `mutation startOnlinePayment($code: String!, $invoice: Int) {
-        startOnlinePayment(code: $code, invoice_id: $invoice) { redirect_url expires_at amount }
+        startOnlinePayment(code: $code, invoice_id: $invoice) { redirect_url snap_token expires_at amount }
       }`,
       { code, invoice: invoiceId ?? null },
       { auth: true, timeout: 30000 },
     )
     return res.startOnlinePayment
+  }
+
+  // asks the backend to re-check the payment with Midtrans; never fails for a transaction Midtrans does not know yet
+  const syncOnlinePayment = async (code: string) => {
+    const res = await gqlFetch<{ syncOnlinePayment: { status: string; paid: boolean } }>(
+      `mutation syncOnlinePayment($code: String!) { syncOnlinePayment(code: $code) { status paid } }`,
+      { code },
+      { auth: true, timeout: 30000 },
+    )
+    return res.syncOnlinePayment
   }
 
   // console
@@ -273,6 +284,16 @@ export const useOrderService = () => {
     return res.addOrderProgress
   }
 
+  // full refund of a paid purchase: Midtrans payments go back through the gateway, cash/transfer are recorded only
+  const refundOrder = async (input: RefundOrderInput) => {
+    const res = await gqlFetch<{ refundOrder: Order }>(
+      `mutation refundOrder($input: RefundOrderInput!) { refundOrder(input: $input) { ${ORDER_FIELDS} } }`,
+      { input },
+      { auth: true },
+    )
+    return res.refundOrder
+  }
+
   const cancelOrder = async (id: number, reason: string) => {
     const res = await gqlFetch<{ cancelOrder: Order }>(
       `mutation cancelOrder($id: Int!, $reason: String!) { cancelOrder(id: $id, reason: $reason) { ${ORDER_FIELDS} } }`,
@@ -297,9 +318,9 @@ export const useOrderService = () => {
   }
 
   return {
-    previewCheckout, placeOrder, requestQuotation, respondQuotation, startOnlinePayment, getMyOrders, getMyOrderSummary, getMyOrder, cancelMyOrder, submitPaymentProof,
+    previewCheckout, placeOrder, requestQuotation, respondQuotation, startOnlinePayment, syncOnlinePayment, getMyOrders, getMyOrderSummary, getMyOrder, cancelMyOrder, submitPaymentProof,
     previewPaymentPlan, choosePaymentPlan, reviewProgress,
-    getOrders, getOrderStatusCounts, getOrder, setOrderShippingFee, updateOrderStatus, cancelOrder, createQuotationFromOrder, verifyPayment, rejectPayment,
+    getOrders, getOrderStatusCounts, getOrder, setOrderShippingFee, updateOrderStatus, cancelOrder, refundOrder, createQuotationFromOrder, verifyPayment, rejectPayment,
     addOrderProgress, previewAdminOrder, adminCreateOrder, updateOrderDueDate,
   }
 }

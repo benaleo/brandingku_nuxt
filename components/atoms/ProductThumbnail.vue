@@ -12,6 +12,9 @@ const props = defineProps<{
   focus?: string
 }>()
 
+const MAIN_SIZES = '(min-width: 1024px) 50vw, 100vw'
+const THUMB_SIZES = '(min-width: 640px) 120px, 20vw'
+
 const emblaMainApi = ref<CarouselApi>()
 const lightboxOpen = ref(false)
 const lightboxIndex = ref(0)
@@ -72,7 +75,7 @@ watchOnce(emblaMainApi, (emblaMainApi) => {
             @pointerdown="rememberPress"
             @click="openPreview(index, $event)"
           >
-            <img :src="image" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" class="h-full w-full object-cover" draggable="false" />
+            <img v-bind="responsiveImage(image, MAIN_SIZES)" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" :loading="index === 0 ? 'eager' : 'lazy'" decoding="async" class="h-full w-full object-cover" draggable="false" />
           </div>
         </CarouselItem>
       </CarouselContent>
@@ -90,7 +93,7 @@ watchOnce(emblaMainApi, (emblaMainApi) => {
           <div class="p-1" :class="index === selectedIndex ? '' : 'opacity-50'">
             <Card class="flex items-center justify-center py-0 overflow-hidden rounded-lg">
               <CardContent class="flex items-center justify-center p-0 aspect-square overflow-hidden">
-                <img :src="image" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" class="w-full h-full object-cover" />
+                <img v-bind="responsiveImage(image, THUMB_SIZES)" :alt="imageAlt ? imageAlt(index + 1) : $t('app.productPage.detail.imageAlt', { n: index + 1 })" loading="lazy" decoding="async" class="w-full h-full object-cover" />
               </CardContent>
             </Card>
           </div>

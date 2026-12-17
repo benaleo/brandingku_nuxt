@@ -13,6 +13,7 @@ export const ORDER_STATUS_STYLE: Record<OrderStatus, string> = {
   completed: 'bg-emerald-100 text-emerald-800',
   cancelled: 'bg-zinc-200 text-zinc-700',
   expired: 'bg-zinc-200 text-zinc-700',
+  refunded: 'bg-rose-100 text-rose-800',
   requested: 'bg-amber-100 text-amber-800',
   quoted: 'bg-sky-100 text-sky-800',
   revision_requested: 'bg-orange-100 text-orange-800',
@@ -30,6 +31,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   completed: 'Selesai',
   cancelled: 'Dibatalkan',
   expired: 'Kedaluwarsa',
+  refunded: 'Direfund',
   requested: 'Minta penawaran',
   quoted: 'Penawaran terkirim',
   revision_requested: 'Minta revisi',
@@ -38,7 +40,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 }
 
 // statuses where nothing is left to do on the order
-export const FINISHED_ORDER_STATUSES: OrderStatus[] = ['completed', 'cancelled', 'expired', 'rejected']
+export const FINISHED_ORDER_STATUSES: OrderStatus[] = ['completed', 'cancelled', 'expired', 'rejected', 'refunded']
 
 // the API takes 5 MB per file (base64 must fit its 10 MB request limit)
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024

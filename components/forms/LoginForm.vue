@@ -11,12 +11,10 @@ import * as z from 'zod'
 import {toast} from "vue-sonner";
 import { useAuthService } from '~/services/auth.service';
 import { useRoute, useRouter } from 'vue-router';
-import { useCookie } from '#app';
 
 const router = useRouter();
 const route = useRoute();
 const redirectTarget = () => safeRedirectPath(route.query.redirect);
-const tokenCookie = useCookie('token');
 const authService = useAuthService();
 const isReady = ref(false);
 const loginError = ref('');
@@ -41,27 +39,8 @@ const handleLogin = handleSubmit(async (values) => {
   isErrorDialogOpen.value = false;
 
   try {
-    const { token } = await authService.login(values.email, values.password);
-    
-    if (!token) {
-      throw new Error('Login failed: No token received');
-    }
-    
-    tokenCookie.value = token;
-    
-    // Decode JWT token to get user role
-    const tokenParts = token.split('.');
-    if (tokenParts.length !== 3) {
-      throw new Error('Invalid token format');
-    }
-    
-    const payload = tokenParts[1];
-    if (!payload) {
-      throw new Error('Invalid token: missing payload');
-    }
-    
-    const decodedToken = JSON.parse(atob(payload));
-    const userRole = decodedToken.role;
+    // the role comes from the session summary, so it works without the raw token
+    const { role: userRole } = await authService.login(values.email, values.password);
     
     // a return path (e.g. from the cart) wins for every role; otherwise route by role
     router.push(redirectTarget() ?? (userRole === 'user' ? '/' : '/console/secret/dashboard'));

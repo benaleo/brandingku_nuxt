@@ -3,15 +3,19 @@ export const useGql = () => {
     const runtimeConfig = useRuntimeConfig()
     // Route through server proxy to avoid client-side CORS and ensure env/token handling
     const GRAPHQL_ENDPOINT = `/api/gql`
-    const token = useCookie<string | null>('token', { sameSite: 'lax' })
+    const session = useSession()
+    // while rendering on the server the proxy only sees what is forwarded: pass the visitor's cookies on
+    const ssrCookies = import.meta.server ? useRequestHeaders(['cookie']) : {}
 
     const gqlFetch = async <T>(query: string, variables?: Record<string, any>, opts?: { auth?: boolean; headers?: Record<string, string>; timeout?: number }): Promise<T> => {
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
             'Accept': '*/*',
+            ...ssrCookies,
             ...opts?.headers,
         }
-        if (opts?.auth && token.value) headers['Authorization'] = `Bearer ${token.value}`
+        // the HttpOnly session needs no header: the proxy adds the token from its cookie
+        if (opts?.auth && session.token.value && !headers['Authorization']) headers['Authorization'] = `Bearer ${session.token.value}`
 
         try {
             const res = await $fetch<any>(GRAPHQL_ENDPOINT, {

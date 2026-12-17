@@ -11,7 +11,7 @@ interface UserProfile {
 export const useUserProfile = () => {
   const { gqlFetch } = useGql();
   const router = useRouter();
-  const token = useCookie<string | null>('token', { sameSite: 'lax' });
+  const session = useSession();
 
   const profile = ref<UserProfile | null>(null);
   const loading = ref(false);
@@ -23,7 +23,7 @@ export const useUserProfile = () => {
 
     try {
       // Check if user is authenticated
-      if (!token.value) {
+      if (!session.loggedIn.value) {
         router.push('/console/auth');
         return null;
       }
@@ -52,7 +52,7 @@ export const useUserProfile = () => {
       
       // If unauthorized, redirect to login
       if (err.message?.includes('403') || err.message?.includes('unauthorized')) {
-        token.value = null;
+        await session.clear();
         router.push('/console/auth');
       }
       

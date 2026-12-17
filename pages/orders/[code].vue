@@ -20,8 +20,9 @@ const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig()
 const mediaUrl = useMediaUrl()
-const token = useCookie<string | null>('token', {sameSite: 'lax'})
-const {getMyOrder, submitPaymentProof, cancelMyOrder, respondQuotation, startOnlinePayment, reviewProgress} = useOrderService()
+const { loggedIn } = useSession()
+const {getMyOrder, submitPaymentProof, cancelMyOrder, respondQuotation, startOnlinePayment, syncOnlinePayment, reviewProgress} = useOrderService()
+const snap = useMidtransSnap()
 const code = computed(() => String(route.params.code || ''))
 
 const order = ref<Order | null>(null)
@@ -75,11 +76,15 @@ watch(() => order.value && {id: order.value.id, code: order.value.code}, (o) => 
 onBeforeUnmount(() => { widgetDiscussion.value = null })
 
 onMounted(() => {
-  if (!token.value) {
+  if (!loggedIn.value) {
     router.replace({path: '/console/auth', query: {redirect: route.fullPath}})
     return
   }
-  load().then(clearOrderNotifications)
+  load().then(() => {
+    clearOrderNotifications()
+    // back from the hosted page / popup redirect: the webhook may not have landed yet
+    if (returnedFromGateway.value && order.value) settleOnlinePayment(true).catch(() => {})
+  })
 })
 
 // customer notifications for this order refetch it quietly and are marked read like on open
@@ -158,11 +163,66 @@ async function respond(action: 'accept' | 'reject' | 'revise', reason = '') {
 const returnedFromGateway = computed(() => ['settlement', 'capture', 'pending'].includes(String(route.query.transaction_status || '')))
 const paying = ref(false)
 watch([busy, paying], ([b, p]) => { if (!b && !p && stale) refreshIfIdle() })
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+let unmounted = false
+onBeforeUnmount(() => { unmounted = true })
+
+// the webhook may land after the popup closes: ask the backend to re-check, a few times, then refresh in place
+async function settleOnlinePayment(poll: boolean) {
+  const attempts = poll ? 6 : 1
+  let paid = false
+  for (let i = 0; i < attempts && !unmounted; i++) {
+    try {
+      const r = await syncOnlinePayment(order.value?.code ?? code.value)
+      paid = r.paid
+      if (r.paid || r.status !== 'pending') break
+    } catch {
+      break
+    }
+    if (i < attempts - 1) await wait(2000)
+  }
+  if (unmounted) return
+  await load(true)
+  clearOrderNotifications()
+  toast[paid ? 'success' : 'info'](t(paid ? 'app.orderPage.onlinePaid' : 'app.orderPage.onlinePendingNote'))
+}
+
+async function finishPopup(poll: boolean) {
+  toast.info(t('app.orderPage.onlineSyncing'))
+  try {
+    await settleOnlinePayment(poll)
+  } finally {
+    paying.value = false
+  }
+}
+
 async function payOnline() {
-  if (!order.value || !targetDoc.value) return
+  if (!order.value || !targetDoc.value || paying.value) return
   paying.value = true
+  let finished = false
   try {
     const page = await startOnlinePayment(order.value.code, targetDoc.value.id)
+    if (snap.enabled.value && page.snap_token) {
+      try {
+        await snap.pay(page.snap_token, {
+          onSuccess: () => { finished = true; finishPopup(true) },
+          onPending: () => { finished = true; finishPopup(false) },
+          onError: () => {
+            finished = true
+            toast.error(t('app.orderPage.onlineError'))
+            paying.value = false
+          },
+          onClosedWithoutPay: () => {
+            if (finished) return
+            toast.info(t('app.orderPage.onlineClosed'))
+            settleOnlinePayment(true).catch(() => {}).finally(() => { paying.value = false })
+          },
+        })
+        return
+      } catch {
+        // snap.js did not load (blocked or offline): use the hosted page instead
+      }
+    }
     if (new URL(page.redirect_url).protocol !== 'https:') throw new Error(t('app.orderPage.onlineFailed'))
     window.location.href = page.redirect_url
   } catch (e: any) {
@@ -342,6 +402,13 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
             <p class="mt-1 text-sm text-slate-500">{{ $t('app.orderPage.placedAt', {date: formatDateTime(order.created_at)}) }}</p>
             <p v-if="order.due_date" class="mt-1 text-sm text-slate-500">{{ $t('app.orderPage.dueDate', {date: formatInvoiceDate(order.due_date)}) }}</p>
             <p v-if="order.status === 'awaiting_shipping_fee'" class="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-800">{{ $t('app.orderPage.awaitingShippingInfo') }}</p>
+            <div v-if="order.status === 'refunded'" class="mt-3 rounded-md bg-rose-50 p-3 text-sm text-rose-800">
+              <p class="font-medium">{{ $t('app.orderPage.refundedTitle') }}</p>
+              <template v-if="order.refund">
+                <p>{{ $t('app.orderPage.refundedBody', {amount: formatIDR(order.refund.amount)}) }}</p>
+                <p>{{ $t(order.refund.method === 'midtrans' ? 'app.orderPage.refundedMidtrans' : 'app.orderPage.refundedManual') }}</p>
+              </template>
+            </div>
             <p v-if="order.status === 'pending_payment' && order.expires_at" class="mt-3 rounded-md bg-sky-50 p-3 text-sm text-sky-800">{{ $t('app.orderPage.payBefore', {date: formatDateTime(order.expires_at)}) }}</p>
             <div v-if="returnedFromGateway && order.can_submit_payment" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-green-50 p-3 text-sm text-green-800">
               <span>{{ $t('app.orderPage.onlineReturned') }}</span>
@@ -375,7 +442,7 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
             </div>
             <form v-if="showRevise" class="mt-3 space-y-2" @submit.prevent="respond('revise')">
               <Label for="revise-msg">{{ $t('app.orderPage.reviseMessage') }}</Label>
-              <textarea id="revise-msg" v-model="reviseMessage" rows="3" maxlength="1000" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-green-600"></textarea>
+              <textarea id="revise-msg" v-model="reviseMessage" rows="3" maxlength="1000" class="w-full rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"></textarea>
               <Button type="submit" size="sm" :disabled="busy || !reviseMessage.trim()">{{ $t('app.orderPage.send') }}</Button>
             </form>
           </section>
@@ -636,7 +703,7 @@ const eventLabel = (action: string) => te(`app.orderStatus.${action}`) ? t(`app.
           rows="3"
           maxlength="1000"
           :placeholder="$t('app.orderPage.rejectPlaceholder')"
-          class="w-full resize-none rounded-md border px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-red-500"
+          class="w-full resize-none rounded-md border px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-red-500"
         ></textarea>
       </div>
     </ElementsConfirmDialog>

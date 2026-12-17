@@ -5,7 +5,6 @@ import { useProductAdditionalService } from '~/services/product-additional.servi
 import { useProductGalleriesService } from '~/services/product-galleries.service'
 import { useBrandingService } from '~/services/branding.service'
 import { useRuntimeConfig } from '#app'
-import { useCookie } from '#app'
 
 type ProductListParams = { keyword?: string; category_id?: number | null; is_active?: boolean; is_highlight?: boolean; sortBy?: string; sort?: string }
 
@@ -487,7 +486,7 @@ export const useProductService = (fetchResult?: boolean, dataId?: string, option
             method: 'DELETE',
             headers: {
                 'Accept': '*/*',
-                'Authorization': `Bearer ${useCookie('token').value}`
+                ...useSession().authHeaders()
             }
         })
 
@@ -507,7 +506,7 @@ export const useProductService = (fetchResult?: boolean, dataId?: string, option
             method: 'PUT',
             headers: {
                 'Accept': '*/*',
-                'Authorization': `Bearer ${useCookie('token').value}`
+                ...useSession().authHeaders()
             }
         })
         // console.log("response upload image gallery", await response.json())

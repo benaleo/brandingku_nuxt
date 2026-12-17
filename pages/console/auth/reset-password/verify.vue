@@ -81,7 +81,7 @@ const onSubmit = async () => {
               inputmode="numeric"
               maxlength="1"
               class="w-12 h-14 text-center text-xl font-bold border-2 rounded-lg outline-none transition-colors
-                     border-gray-300 focus:border-green-500 focus:ring-2 focus:ring-green-200
+                     border-gray-300 focus-visible:border-green-500 focus-visible:ring-2 focus-visible:ring-green-200
                      disabled:opacity-50"
               :disabled="loading"
               @input="onDigitInput(i, $event)"

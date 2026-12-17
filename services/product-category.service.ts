@@ -616,12 +616,10 @@ const deleteProductCategoryById = async (id: string) => {
 // Catalog files can be up to 50 MB, beyond the GraphQL proxy limit, so they go straight to the
 // API's multipart endpoint. XMLHttpRequest is used because fetch has no upload progress.
 const uploadCategoryCatalog = (id: number | string, file: File, onProgress?: (percent: number) => void) => {
-    const apiUrl = String(useRuntimeConfig().public.API_URL || '').replace(/\/$/, '')
-    const token = useCookie<string | null>('token').value
     return new Promise<{ catalog_file: string; catalog_file_name: string; catalog_file_size: number }>((resolve, reject) => {
         const xhr = new XMLHttpRequest()
-        xhr.open('POST', `${apiUrl}/upload/category-catalog?id=${encodeURIComponent(String(id))}`)
-        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+        // same-origin proxy: it attaches the session token, which scripts cannot read
+        xhr.open('POST', `/api/upload/category-catalog?id=${encodeURIComponent(String(id))}`)
         xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100)) }
         xhr.onload = () => {
             let body: any = null

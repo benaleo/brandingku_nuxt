@@ -81,7 +81,7 @@
             :disabled="sending"
             class="flex-1"
           />
-          <Button type="submit" size="icon" :disabled="sending || !draft.trim()">
+          <Button type="submit" size="icon" :aria-label="$t('app.common.send')" :disabled="sending || !draft.trim()">
             <Send class="h-4 w-4"/>
           </Button>
         </form>

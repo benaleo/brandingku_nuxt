@@ -69,6 +69,24 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false,
   },
 
+  routeRules: {
+    // the admin console is private: keep it out of search results and render it client-side only
+    '/api/**': { headers: { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } },
+    // fingerprinted build output never changes under the same url
+    '/_nuxt/**': { headers: { 'Cache-Control': 'public, max-age=31536000, immutable' } },
+    // personal or transactional pages must never sit in a shared cache (public pages: server/middleware/zz-page-cache.ts)
+    '/cart': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/checkout': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/wishlist': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/notifications': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/orders/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/profile/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/invoice/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/balasan/**': { headers: { 'Cache-Control': 'private, no-store' } },
+    '/console/**': { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' } },
+    '/images/**': { headers: { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+  },
+
   nitro: {
     preset: process.env.NITRO_PRESET || 'node-server',
     cloudflare: {
@@ -98,7 +116,9 @@ export default defineNuxtConfig({
     componentDir: './components/ui'
   },
   colorMode: {
-    preference: 'system', // default value of $colorMode.preference
+    // dark theme is not supported: the .dark tokens are partial and classSuffix is '-mode', so the
+    // class Tailwind expects (.dark) is never set. Pinned to light so no half-dark page can appear.
+    preference: 'light',
     fallback: 'light', // fallback value if not system preference found
     hid: 'nuxt-color-mode-script',
     globalName: '__NUXT_COLOR_MODE__',
@@ -110,11 +130,23 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     apiSecret: '',
+    // NUXT_HTTP_ONLY_SESSION=true keeps the login token in an HttpOnly cookie and out of browser JS
+    httpOnlySession: false,
     public: {
       BASE_URL: process.env.NUXT_PUBLIC_BASE_URL || '',
       API_URL: process.env.NUXT_PUBLIC_API_URL || '',
       STORAGE_URL: process.env.NUXT_PUBLIC_STORAGE_URL || '',
       graphqlPath: process.env.NUXT_PUBLIC_GRAPHQL_PATH || '/query',
+      // public by design (Snap client key); the Midtrans server key lives only in brandingku_go
+      midtransClientKey: process.env.NUXT_PUBLIC_MIDTRANS_CLIENT_KEY || '',
+      midtransEnv: process.env.NUXT_PUBLIC_MIDTRANS_ENV || 'sandbox',
+      // empty = no Cloudflare Web Analytics beacon (storefront only, never /console)
+      cfAnalyticsToken: process.env.NUXT_PUBLIC_CF_ANALYTICS_TOKEN || '',
+      // empty = Sentry is never loaded; any Sentry-compatible DSN works (GlitchTip too)
+      sentryDsn: process.env.NUXT_PUBLIC_SENTRY_DSN || '',
+      sentryEnv: process.env.NUXT_PUBLIC_SENTRY_ENV || 'production',
+      sentryRelease: process.env.NUXT_PUBLIC_SENTRY_RELEASE || '',
+      sentryTracesSampleRate: Number(process.env.NUXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE || 0) || 0,
     }
   }
 })

@@ -37,8 +37,27 @@
           <Button v-if="next.includes('shipped')" size="sm" :disabled="busy" @click="dialog = 'ship'">Tandai dikirim</Button>
           <Button v-if="next.includes('completed')" size="sm" class="bg-green-600 hover:bg-green-700" :disabled="busy" @click="setStatus('completed')">Selesai</Button>
           <Button v-if="canCancel" variant="outline" size="sm" class="text-red-600" :disabled="busy" @click="dialog = 'cancel'">Batalkan</Button>
+          <Button v-if="canRefund" variant="outline" size="sm" class="text-red-600" :disabled="busy" @click="openRefund">{{ t('console.orderRefund.button') }}</Button>
         </div>
       </div>
+
+      <!-- stock ran short when the payment landed: the lines that never took stock are not restocked by a refund -->
+      <section v-if="order.stock_short" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="font-medium">{{ t('console.orderRefund.stockShortTitle') }}</p>
+        <p>{{ t('console.orderRefund.stockShortBody') }}</p>
+      </section>
+
+      <section v-if="order.refund" class="rounded-xl border p-4 text-sm" :class="order.refund.status === 'failed' ? 'border-red-300 bg-red-50' : 'bg-card'">
+        <p class="font-medium">
+          {{ t('console.orderRefund.stateTitle') }} {{ formatRupiah(order.refund.amount) }}
+          {{ order.refund.method === 'midtrans' ? t('console.orderRefund.methodMidtrans') : t('console.orderRefund.methodManual') }}
+        </p>
+        <p v-if="order.refund.status === 'succeeded'">{{ t('console.orderRefund.stateSucceeded', {date: order.refund.completed_at ? formatDateTime(order.refund.completed_at) : ''}) }}</p>
+        <p v-else-if="order.refund.status === 'processing'">{{ t('console.orderRefund.stateProcessing') }}</p>
+        <p v-else class="text-red-700">{{ t('console.orderRefund.stateFailed', {error: order.refund.error || ''}) }}</p>
+        <p v-if="order.refund.status === 'succeeded'" class="text-muted-foreground">{{ t('console.orderRefund.restocked', {units: order.refund.restocked_units}) }}</p>
+        <p v-if="order.refund.reason" class="text-muted-foreground">{{ t('console.orderRefund.reasonShown', {reason: order.refund.reason}) }}</p>
+      </section>
 
       <!-- shipping fee: the step that unblocks payment for delivery orders -->
       <section v-if="order.status === 'awaiting_shipping_fee' && canUpdate" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
@@ -240,6 +259,37 @@
       </DialogContent>
     </Dialog>
 
+    <Dialog :open="refundOpen" @update:open="(v: boolean) => { if (!busy) refundOpen = v }">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ t('console.orderRefund.title') }}</DialogTitle>
+          <DialogDescription>{{ t('console.orderRefund.description', {amount: formatRupiah(order?.invoice?.paid_amount || 0)}) }}</DialogDescription>
+        </DialogHeader>
+        <div class="space-y-3 text-sm">
+          <p class="text-muted-foreground">{{ onlinePaid && !refundForm.markManual ? t('console.orderRefund.viaMidtrans') : t('console.orderRefund.viaManual') }}</p>
+          <p v-if="order?.stock_short" class="rounded-md bg-amber-50 p-2 text-amber-900">{{ t('console.orderRefund.stockShortBody') }}</p>
+          <label v-if="onlinePaid" class="flex items-start gap-2">
+            <input v-model="refundForm.markManual" type="checkbox" class="mt-1"/> <span>{{ t('console.orderRefund.markManual') }}</span>
+          </label>
+          <label class="flex items-start gap-2">
+            <input v-model="refundForm.restock" type="checkbox" class="mt-1" :disabled="!order?.restockable_units"/>
+            <span>{{ order?.restockable_units ? t('console.orderRefund.restock', {units: order.restockable_units}) : t('console.orderRefund.restockNone') }}</span>
+          </label>
+          <div class="space-y-1">
+            <Label for="refund-reason">{{ t('console.orderRefund.reasonLabel') }}</Label>
+            <Textarea id="refund-reason" v-model="refundForm.reason" rows="3" maxlength="500"/>
+            <p class="text-xs text-muted-foreground">{{ t('console.orderRefund.reasonHint') }}</p>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" :disabled="busy" @click="refundOpen = false">{{ t('console.common.cancel') }}</Button>
+          <Button :disabled="busy" class="bg-red-600 hover:bg-red-700" @click="confirmRefund">
+            <Loader2 v-if="busy" class="size-4 animate-spin"/> {{ t('console.orderRefund.confirm') }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
     <Dialog :open="dueOpen" @update:open="(v: boolean) => { if (!busy) dueOpen = v }">
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
@@ -276,6 +326,7 @@ import type {InvoiceItem, InvoiceStatus} from '~/types/invoice.type'
 
 const NEXT: Partial<Record<OrderStatus, OrderStatus[]>> = {accepted: ['processing'], paid: ['processing', 'shipped'], processing: ['shipped'], shipped: ['completed']}
 
+const {t} = useI18n()
 const router = useRouter()
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -295,7 +346,7 @@ const dueDate = ref('')
 const shipping = reactive({fee: 0 as number | string, note: '', notify: true})
 
 const canUpdate = computed(() => canAction(route.path, 'update'))
-const canEditDueDate = computed(() => !!order.value && !['cancelled', 'expired', 'rejected', 'completed'].includes(order.value.status))
+const canEditDueDate = computed(() => !!order.value && !['cancelled', 'expired', 'rejected', 'completed', 'refunded'].includes(order.value.status))
 const canInvoices = computed(() => canAction('/console/secret/invoices', 'index'))
 const canVerify = computed(() => canAction('/console/secret/invoices', 'update'))
 // quotation production starts with the first payment, and shipping waits for production and the balance
@@ -308,7 +359,7 @@ const next = computed(() => {
 const EVENT_LABELS: Record<string, string> = {
   payment_plan_chosen: 'Pembayaran pertama dipilih', due_date_set: 'Tanggal dibutuhkan diubah', progress_sample: 'Sample dikirim', sample_approved: 'Sample disetujui',
   sample_revision: 'Revisi sample diminta', progress_mockup: 'Mockup dikirim', mockup_approved: 'Mockup disetujui', mockup_revision: 'Revisi mockup diminta', progress_mass_production: 'Produksi massal diajukan', mass_production_approved: 'Produksi massal disetujui', mass_production_revision: 'Perubahan sebelum produksi massal diminta', progress_qc: 'Quality check selesai',
-  progress_ready_to_ship: 'Siap kirim', guarantee_claimed: 'Klaim garansi diajukan', guarantee_approved: 'Klaim garansi disetujui', guarantee_rejected: 'Klaim garansi ditolak', guarantee_resolved: 'Klaim garansi selesai', thank_you_sent: 'Email terima kasih terkirim', thank_you_failed: 'Email terima kasih gagal',
+  progress_ready_to_ship: 'Siap kirim', guarantee_claimed: 'Klaim garansi diajukan', guarantee_approved: 'Klaim garansi disetujui', guarantee_rejected: 'Klaim garansi ditolak', guarantee_resolved: 'Klaim garansi selesai', thank_you_sent: 'Email terima kasih terkirim', thank_you_failed: 'Email terima kasih gagal', order_restocked: 'Stok dikembalikan',
 }
 const STEP_NAME: Record<ProductionStep, string> = {
   mockup: 'Mockup', sample: 'Sample', mass_production: 'Produksi massal', qc: 'Quality check', ready_to_ship: 'Siap kirim',
@@ -353,6 +404,33 @@ const pendingProofs = computed(() => allPayments.value.filter(p => p.status === 
 const canCancel = computed(() => !!order.value && canAction(route.path, 'delete') &&
   ['awaiting_shipping_fee', 'pending_payment', 'requested', 'quoted', 'revision_requested', 'accepted'].includes(order.value.status) &&
   !allPayments.value.some(p => p.status !== 'rejected'))
+// refund: the API decides who may (can_refund); the console only needs the delete permission, like cancelling
+const canRefund = computed(() => !!order.value?.can_refund && canAction(route.path, 'delete'))
+const onlinePaid = computed(() => !!order.value?.invoice?.payments.some(p => p.method === 'midtrans' && p.status === 'verified'))
+const refundOpen = ref(false)
+const refundForm = reactive({reason: '', restock: true, markManual: false})
+const openRefund = () => {
+  Object.assign(refundForm, {reason: '', restock: !!order.value?.restockable_units, markManual: false})
+  refundOpen.value = true
+}
+async function confirmRefund() {
+  const reason = refundForm.reason.trim()
+  if (!reason) {
+    toast.error(t('console.orderRefund.reasonRequired'))
+    return
+  }
+  busy.value = true
+  try {
+    await service.refundOrder({order_id: id.value, reason, restock: refundForm.restock, mark_manual: refundForm.markManual})
+    toast.success(t('console.orderRefund.success'))
+    refundOpen.value = false
+    await load()
+  } catch (e: any) {
+    toast.error(invoiceErrorMessage(e, t('console.orderRefund.pending')))
+  } finally {
+    busy.value = false
+  }
+}
 const canDraftQuotation = computed(() => !!order.value && order.value.type === 'quotation' &&
   ['requested', 'revision_requested'].includes(order.value.status) && canAction('/console/secret/invoices', 'create'))
 const revisionNote = computed(() => [...(order.value?.events || [])].reverse().find(e => e.action === 'revision_requested')?.note || '')

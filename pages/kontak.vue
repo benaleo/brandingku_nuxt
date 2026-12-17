@@ -88,7 +88,7 @@ const handleSubmit = async (e: Event) => {
             </p>
           </div>
           <div class="relative hidden justify-center lg:flex">
-            <img src="/images/no-image.jpg" :alt="$t('app.contactPage.heroImageAlt')" class="w-full max-w-[500px] rotate-3 rounded-lg shadow-2xl" />
+            <img src="/images/no-image.jpg" width="500" height="500" fetchpriority="high" :alt="$t('app.contactPage.heroImageAlt')" class="w-full max-w-[500px] rotate-3 rounded-lg shadow-2xl" />
             <div class="absolute bg-white text-green-600 px-4 py-3 rounded-lg shadow-lg" style="left: 70px; bottom: -15px">
               <div class="text-2xl font-bold">24/7</div>
               <div class="text-xs">{{ $t('app.contactPage.supportBadge') }}</div>

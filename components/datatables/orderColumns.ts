@@ -63,7 +63,7 @@ export const orderColumns: ColumnDef<Order>[] = [
         header: 'Target selesai',
         cell: ({row}) => {
             const o = row.original
-            const late = !!o.due_date && o.due_date < todayISO() && !['completed', 'cancelled', 'expired', 'rejected'].includes(o.status)
+            const late = !!o.due_date && o.due_date < todayISO() && !['completed', 'cancelled', 'expired', 'rejected', 'refunded'].includes(o.status)
             return h('span', {class: ['whitespace-nowrap', late && 'font-medium text-red-600']}, o.due_date ? formatDateOnly(o.due_date) : '-')
         },
     },

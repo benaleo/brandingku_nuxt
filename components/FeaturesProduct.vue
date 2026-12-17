@@ -83,19 +83,19 @@ async function quickAdd(product: FeaturedProductItem) {
 </script>
 
 <template>
-  <div class="w-full px-4 py-12 md:py-16 bg-[#F2F4F7]">
+  <div class="w-full px-4 py-12 md:py-16 bg-muted">
     <div class="container max-w-6xl mx-auto py-4 md:py-8">
       <div v-if="data.length">
         <Tabs default-value="populer" class="w-full">
           <!-- heading stacks above the tabs on small screens -->
           <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div class="max-w-xl">
-              <h2 class="text-2xl md:text-3xl font-bold text-black">{{ $t('app.products.title') }}</h2>
-              <p class="mt-1 text-gray-600">
+              <h2 class="text-2xl md:text-3xl font-bold text-foreground">{{ $t('app.products.title') }}</h2>
+              <p class="mt-1 text-muted-foreground">
                 {{ $t('app.products.description') }}
               </p>
             </div>
-            <TabsList class="h-auto w-fit shrink-0 bg-slate-100 p-1.5">
+            <TabsList class="h-auto w-fit shrink-0 bg-muted p-1.5">
               <TabsTrigger
                 v-for="(trigger, index) in tabs"
                 :key="index"
@@ -131,7 +131,7 @@ async function quickAdd(product: FeaturedProductItem) {
                         class="relative p-0 aspect-square overflow-hidden opacity-80 hover:opacity-100 transition-opacity"
                       >
                         <img
-                          :src="mediaUrl(product.image)"
+                          v-bind="responsiveImage(mediaUrl(product.image), '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw')"
                           :alt="product.name"
                           class="w-full aspect-square object-cover rounded-t-lg"
                           loading="lazy"
@@ -143,7 +143,8 @@ async function quickAdd(product: FeaturedProductItem) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            class="rounded-full bg-white shadow"
+                            :aria-label="$t('app.nav.wishlist')"
+                            class="rounded-full bg-card shadow"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -176,14 +177,14 @@ async function quickAdd(product: FeaturedProductItem) {
                         <h3 class="line-clamp-2 text-sm font-medium">
                           <NuxtLink :to="`/product/${product.slug}`" @click.stop>{{ product.name }}</NuxtLink>
                         </h3>
-                        <p class="mt-0.5 truncate text-xs text-gray-500">
+                        <p class="mt-0.5 truncate text-xs text-muted-foreground">
                           {{ product.category }}
                         </p>
                         <!-- a product without a price stays without one instead of showing Rp. 0 -->
                         <div v-if="Number(product.price) > 0" class="flex justify-between items-center mt-2">
                           <span class="text-sm font-bold"
                             >Rp. {{ product.price }}
-                            <span class="text-xs text-gray-500"
+                            <span class="text-xs text-muted-foreground"
                               >{{ $t('app.products.perPcs') }}</span
                             ></span
                           >
@@ -194,8 +195,8 @@ async function quickAdd(product: FeaturedProductItem) {
                 </CarouselItem>
               </CarouselContent>
               <!-- keep arrows inside the carousel; the default -left/-right-12 overflows the page -->
-              <CarouselPrevious class="left-2 bg-white/90 shadow-md" :class="arrowClass(filteredProducts(val.key).length)" />
-              <CarouselNext class="right-2 bg-white/90 shadow-md" :class="arrowClass(filteredProducts(val.key).length)" />
+              <CarouselPrevious class="left-2 bg-card/90 shadow-md" :class="arrowClass(filteredProducts(val.key).length)" />
+              <CarouselNext class="right-2 bg-card/90 shadow-md" :class="arrowClass(filteredProducts(val.key).length)" />
             </Carousel>
           </TabsContent>
         </Tabs>

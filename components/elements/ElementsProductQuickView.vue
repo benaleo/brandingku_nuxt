@@ -125,8 +125,8 @@ const chatAboutProduct = () => {
 
       <div class="grid min-h-0 flex-1 overflow-y-auto overscroll-contain sm:grid-cols-2 sm:overflow-hidden">
         <!-- gallery -->
-        <div class="min-w-0 bg-gray-50 p-4 sm:overflow-y-auto sm:p-6">
-          <div class="relative aspect-square overflow-hidden rounded-xl bg-white">
+        <div class="min-w-0 bg-muted/50 p-4 sm:overflow-y-auto sm:p-6">
+          <div class="relative aspect-square overflow-hidden rounded-xl bg-card">
             <img
               v-if="images[active] && !broken[images[active]!]"
               :key="images[active]"
@@ -135,7 +135,7 @@ const chatAboutProduct = () => {
               class="h-full w-full object-cover"
               @error="broken[images[active]!] = true"
             />
-            <div v-else class="flex h-full w-full items-center justify-center text-6xl font-bold uppercase text-green-700/40">
+            <div v-else class="flex h-full w-full items-center justify-center text-6xl font-bold uppercase text-brand-text/40">
               {{ product?.name?.charAt(0) }}
             </div>
             <template v-if="images.length > 1">
@@ -162,7 +162,7 @@ const chatAboutProduct = () => {
               v-for="(src, i) in images"
               :key="src"
               type="button"
-              class="h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white focus-visible:ring-2 focus-visible:ring-green-700"
+              class="h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-card focus-visible:ring-2 focus-visible:ring-green-700"
               :class="i === active ? 'border-green-700' : 'border-transparent'"
               :aria-label="$t('app.productPage.detail.imageAlt', { n: i + 1 })"
               :aria-current="i === active ? 'true' : undefined"
@@ -176,51 +176,51 @@ const chatAboutProduct = () => {
         <!-- info -->
         <div class="min-w-0 space-y-4 p-4 sm:overflow-y-auto sm:p-6">
           <div>
-            <p v-if="product?.category?.name" class="text-xs font-medium uppercase tracking-wide text-green-700">
+            <p v-if="product?.category?.name" class="text-xs font-medium uppercase tracking-wide text-brand-text">
               {{ product.category.name }}
             </p>
-            <DialogTitle class="mt-1 break-words pr-8 text-xl font-semibold leading-snug text-gray-900">
+            <DialogTitle class="mt-1 break-words pr-8 text-xl font-semibold leading-snug text-foreground">
               {{ product?.name }}
             </DialogTitle>
-            <DialogDescription class="mt-1 break-all text-xs text-gray-500">
+            <DialogDescription class="mt-1 break-all text-xs text-muted-foreground">
               {{ product?.slug }}
             </DialogDescription>
           </div>
 
           <div v-if="minPrice">
-            <p v-if="hasManyPrices" class="text-xs text-gray-500">{{ $t('app.productPage.startingFrom') }}</p>
-            <p class="text-2xl font-bold text-green-700">
-              {{ formatPrice(minPrice) }}<span class="ml-1 text-sm font-normal text-gray-500">{{ $t('app.productPage.perPcs') }}</span>
+            <p v-if="hasManyPrices" class="text-xs text-muted-foreground">{{ $t('app.productPage.startingFrom') }}</p>
+            <p class="text-2xl font-bold text-brand-text">
+              {{ formatPrice(minPrice) }}<span class="ml-1 text-sm font-normal text-muted-foreground">{{ $t('app.productPage.perPcs') }}</span>
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 text-sm">
             <span
               class="rounded-full px-2.5 py-1 text-xs font-medium"
-              :class="inStock ? 'bg-green-50 text-green-800' : 'bg-gray-100 text-gray-600'"
+              :class="inStock ? 'bg-brand-soft text-brand-text' : 'bg-muted text-muted-foreground'"
             >
               {{ inStock ? $t('app.productPage.detail.available') : $t('app.productPage.detail.unavailable') }}
             </span>
-            <span v-if="minMoq" class="text-gray-600">{{ $t('app.productPage.detail.moq') }} {{ minMoq }} pcs</span>
+            <span v-if="minMoq" class="text-muted-foreground">{{ $t('app.productPage.detail.moq') }} {{ minMoq }} pcs</span>
           </div>
 
           <div v-if="colorNames.length">
-            <p class="mb-1.5 text-sm font-medium text-gray-900">{{ $t('app.productPage.detail.color') }}</p>
+            <p class="mb-1.5 text-sm font-medium text-foreground">{{ $t('app.productPage.detail.color') }}</p>
             <ul class="flex flex-wrap gap-1.5">
-              <li v-for="c in colorNames" :key="c" class="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-700">
+              <li v-for="c in colorNames" :key="c" class="rounded-full border border-border px-3 py-1 text-xs text-foreground/80">
                 {{ c }}
               </li>
             </ul>
           </div>
 
-          <p v-if="shortDescription" class="line-clamp-4 break-words text-sm leading-relaxed text-gray-600">
+          <p v-if="shortDescription" class="line-clamp-4 break-words text-sm leading-relaxed text-muted-foreground">
             {{ shortDescription }}
           </p>
         </div>
       </div>
 
       <!-- actions, pinned under the scroll area -->
-      <div class="flex shrink-0 flex-col-reverse gap-2 border-t bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
+      <div class="flex shrink-0 flex-col-reverse gap-2 border-t bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
         <Button type="button" variant="outline" class="h-11 sm:h-10" @click="chatAboutProduct">
           <MessageCircle class="h-4 w-4" aria-hidden="true" />
           {{ $t('app.productPage.quickViewDialog.chatAdmin') }}

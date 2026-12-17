@@ -23,8 +23,9 @@ const load = async () => {
 }
 onMounted(load)
 
-const logout = () => {
-  useCookie('token').value = null
+const session = useSession()
+const logout = async () => {
+  await session.clear()
   window.location.href = '/'
 }
 
@@ -48,7 +49,10 @@ const passwordDialogOpen = ref(false)
 const changePassword = async (newPassword: string) => {
   changingPassword.value = true
   try {
-    await service.changePassword(newPassword)
+    const res = await service.changePassword(newPassword)
+    // other devices were signed out; keep this one on the fresh token (empty with the HttpOnly session)
+    if (res.changePassword.token) useCookie<string | null>('token', { sameSite: 'lax' }).value = res.changePassword.token
+    useSession().sync()
     toast.success('Password berhasil diubah')
     passwordDialogOpen.value = false
   } catch (e) { toast.error(getErrorMessage(e)) }

@@ -15,38 +15,11 @@ export type WishlistItem = {
 export const useWishlist = () => {
   const { gqlFetch } = useGql()
 
-  const token = useCookie<string | null>('token', { sameSite: 'lax' })
+  const { loggedIn, userId: sessionUserId } = useSession()
 
   const items = useState<WishlistItem[]>('wishlist_items', () => [])
   const loading = useState<boolean>('wishlist_loading', () => false)
   const error = useState<string | null>('wishlist_error', () => null)
-
-  const base64UrlToUtf8 = (input: string) => {
-    const base64 = input.replace(/-/g, '+').replace(/_/g, '/')
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
-
-    if (typeof globalThis.atob === 'function') {
-      const binary = globalThis.atob(padded)
-      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
-      return new TextDecoder().decode(bytes)
-    }
-
-    return Buffer.from(padded, 'base64').toString('utf-8')
-  }
-
-  const getUserIdFromToken = (rawToken: string | null): number | null => {
-    if (!rawToken) return null
-    try {
-      const parts = rawToken.split('.')
-      if (parts.length !== 3) return null
-      const payload = parts[1]
-      if (!payload) return null
-      const decoded = JSON.parse(base64UrlToUtf8(payload)) as { user_id?: number }
-      return typeof decoded.user_id === 'number' ? decoded.user_id : null
-    } catch {
-      return null
-    }
-  }
 
   const getWishlistsQuery = `
     query getWishlists($user_id:Int!){
@@ -87,7 +60,7 @@ export const useWishlist = () => {
   `
 
   const fetchWishlists = async () => {
-    const userId = getUserIdFromToken(token.value)
+    const userId = sessionUserId.value
     if (!userId) {
       items.value = []
       return
@@ -111,7 +84,7 @@ export const useWishlist = () => {
   }
 
   const createWishlist = async (productId: number) => {
-    const userId = getUserIdFromToken(token.value)
+    const userId = sessionUserId.value
     if (!userId) throw new Error('Not authenticated')
 
     error.value = null
@@ -131,7 +104,7 @@ export const useWishlist = () => {
   }
 
   const deleteWishlist = async (productId: number) => {
-    const userId = getUserIdFromToken(token.value)
+    const userId = sessionUserId.value
     if (!userId) throw new Error('Not authenticated')
 
     error.value = null
@@ -152,7 +125,7 @@ export const useWishlist = () => {
   }
 
   return {
-    token,
+    loggedIn,
     items,
     loading,
     error,

@@ -155,7 +155,7 @@ async function submit(close: boolean) {
           rows="5"
           maxlength="5000"
           :placeholder="$t('app.replyPage.placeholder')"
-          class="mt-4 w-full rounded-lg border border-gray-300 p-3 text-sm focus:border-black focus:outline-none"
+          class="mt-4 w-full rounded-lg border border-gray-300 p-3 text-sm focus-visible:border-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           :disabled="!!submitting"
         />
         <p v-if="submitError" class="mt-2 text-sm text-red-600">{{ submitError }}</p>

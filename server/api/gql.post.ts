@@ -1,5 +1,21 @@
-import { defineEventHandler, readBody, getHeader, setResponseStatus, getCookie } from 'h3'
+import { defineEventHandler, readBody, getHeader, setResponseStatus } from 'h3'
+import type { H3Event } from 'h3'
 import { useRuntimeConfig } from '#imports'
+
+// login, register, refresh and changePassword hand the token to the proxy. It always sets the readable session
+// summary; with NUXT_HTTP_ONLY_SESSION it also keeps the token in an HttpOnly cookie and strips it
+// from the response, so it never reaches browser JavaScript.
+const syncSessionCookie = (event: H3Event, data: any) => {
+  if (!data || typeof data !== 'object') return
+  const holder = [data.login, data.register, data.refreshToken, data.changePassword].find((h) => typeof h?.token === 'string' && h.token)
+  if (holder) {
+    setSessionInfoCookie(event, holder.token)
+    if (useRuntimeConfig(event).httpOnlySession) {
+      setSessionCookie(event, holder.token)
+      holder.token = ''
+    }
+  } else if (data.logout === true || data.logoutAllSessions === true) clearSessionCookie(event)
+}
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig()
@@ -7,31 +23,27 @@ export default defineEventHandler(async (event) => {
   const GRAPHQL_PATH = String(config.public.graphqlPath || '/query')
   if (!API_URL) {
     setResponseStatus(event, 500)
-    return { errors: [{ message: 'API_URL is not configured on the server' }] }
+    return { errors: [{ message: 'Service is not available' }] }
   }
 
   try {
-    const { query, variables } = await readBody<{ query: string; variables?: Record<string, any> }>(event)
+    let body: { query?: string; variables?: Record<string, any> } | undefined
+    try {
+      body = await readBody(event)
+    } catch {
+      setResponseStatus(event, 400)
+      return { errors: [{ message: 'Invalid request body' }] }
+    }
+    const { query, variables } = body && typeof body === 'object' ? body : ({} as NonNullable<typeof body>)
     if (!query || typeof query !== 'string') {
       setResponseStatus(event, 400)
       return { errors: [{ message: 'Invalid GraphQL query' }] }
     }
 
-    // Prefer Authorization header from client; otherwise build from cookie
-    const reqAuth = getHeader(event, 'authorization') || ''
-    const token = getCookie(event, 'token')
-    const headers: Record<string, string> = {
+    const headers = upstreamAuthHeaders(event, {
       'Content-Type': 'application/json',
-      'Accept': '*/*'
-    }
-    if (reqAuth) headers['Authorization'] = reqAuth
-    else if (token) headers['Authorization'] = `Bearer ${token}`
-    const guestId = getHeader(event, 'x-chat-guest-id')
-    if (guestId) headers['X-Chat-Guest-Id'] = guestId
-  // forward the visitor address so the API's per-client rate limits see the real caller
-  // instead of the Cloudflare egress IP shared by every request
-  const clientIP = getHeader(event, 'cf-connecting-ip') || getHeader(event, 'x-forwarded-for') || ''
-  if (clientIP) headers['X-Forwarded-For'] = clientIP
+      'Accept': '*/*',
+    })
 
     // Normalize upstream endpoint and detect potential recursion
     let upstream = ''
@@ -55,12 +67,12 @@ export default defineEventHandler(async (event) => {
         // This often returns HTML or causes re-entrant calls in production.
         console.warn('[gql.post] Detected API_URL host equals current host. This can cause recursion. Configure NUXT_PUBLIC_API_URL to your backend origin.', {
           host,
-          API_URL,
         })
       }
     } catch (e) {
+      console.error('[gql.post] API_URL is not a valid URL')
       setResponseStatus(event, 500)
-      return { errors: [{ message: `Invalid API_URL: ${API_URL}` }] }
+      return { errors: [{ message: 'Service is not available' }] }
     }
 
     const res = await $fetch<any>(upstream, {
@@ -72,10 +84,6 @@ export default defineEventHandler(async (event) => {
       timeout: 65000,
       retry: 0,
       responseType: 'json',
-    }).catch((err: any) => {
-      // Convert non-JSON or network errors into GraphQL-style error
-      const msg = err?.message || 'Upstream request failed'
-      throw new Error(msg)
     })
 
     // Validate shape explicitly to avoid passing HTML/invalid payloads with 200
@@ -85,13 +93,15 @@ export default defineEventHandler(async (event) => {
         return res
       }
       if ('data' in res) {
+        syncSessionCookie(event, res.data)
         return res
       }
     }
 
     setResponseStatus(event, 502)
-    return { errors: [{ message: 'Upstream returned unexpected payload. Ensure your backend responds with { data, errors }.' }] }
+    return { errors: [{ message: 'Unexpected response from the service' }] }
   } catch (err: any) {
+    // the raw message names the upstream url: it stays in the server log, never in the response
     console.error('[gql.post] Upstream GraphQL error', {
       message: err?.message,
       name: err?.name,
@@ -99,6 +109,6 @@ export default defineEventHandler(async (event) => {
       cause: err?.cause,
     })
     setResponseStatus(event, 502)
-    return { errors: [{ message: err?.message || 'GraphQL proxy error' }] }
+    return { errors: [{ message: 'Service temporarily unavailable, please try again' }] }
   }
 })

@@ -81,7 +81,7 @@ definePageMeta({
 </script>
 
 <template>
-  <div class="min-h-screen bg-white">
+  <div class="min-h-screen bg-card">
     <!-- Hero Section -->
     <Hero />
 
