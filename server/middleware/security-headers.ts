@@ -23,11 +23,12 @@ const originOf = (url: unknown) => {
 let cached: string | null = null
 const buildCsp = () => {
   if (cached) return cached
-  const { API_URL, STORAGE_URL, sentryDsn } = useRuntimeConfig().public
+  const { API_URL, STORAGE_URL, mediaUrl, sentryDsn } = useRuntimeConfig().public
   const dsn = String(sentryDsn || '').trim()
   const sentry = dsn ? [...new Set([originOf(dsn), ...SENTRY_INGEST].filter(Boolean))] : []
   const api = originOf(API_URL)
   const storage = originOf(STORAGE_URL)
+  const media = originOf(mediaUrl)
   const ws = api ? [api.replace(/^http/, 'ws')] : []
 
   const directives: Record<string, string[]> = {
@@ -42,7 +43,7 @@ const buildCsp = () => {
     'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', ...MIDTRANS_ASSETS],
     'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', ...MIDTRANS_ASSETS],
     // rich text and R2 media can point at any https image
-    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+    'img-src': ["'self'", 'data:', 'blob:', 'https:', ...(media ? [media] : [])],
     'media-src': ["'self'", 'blob:', ...(storage ? [storage] : [])],
     'connect-src': ["'self'", ...(api ? [api] : []), ...ws, ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS, ...CF_INSIGHTS, ...sentry, ...ICONIFY],
     'frame-src': ["'self'", 'blob:', ...(storage ? [storage] : []), ...MIDTRANS, ...MIDTRANS_ASSETS],
